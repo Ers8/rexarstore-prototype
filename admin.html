@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — REXAR STORE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            accent: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+            surface: {
+              base: '#111214',
+              card: '#18191c',
+              inner: '#202226',
+              hover: '#26282e',
+              border: '#2c2e33',
+              borderHover: '#3e4148'
+            },
+            adm: {
+              base: '#0a0b0d',
+              panel: '#0f1114',
+              card: '#15181c',
+              inner: '#1b1e23',
+              line: '#25282e',
+              muted: '#8b919b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #0a0b0d; color: #f4f4f5; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .adm-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .adm-scroll::-webkit-scrollbar-track { background: transparent; }
+    .adm-scroll::-webkit-scrollbar-thumb { background: #2c3037; border-radius: 99px; }
+    .adm-scroll::-webkit-scrollbar-thumb:hover { background: #3a3f48; }
+    .active-card { border-color: #f59e0b !important; background-color: #231f16 !important; }
+    .adm-grid-bg {
+      background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-adm-base text-zinc-100 antialiased selection:bg-accent-500 selection:text-zinc-950">
+
+  <!-- MOBILE OVERLAY -->
+  <div id="admin-overlay" onclick="toggleAdminSidebar(false)" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-[260px] bg-adm-panel border-r border-adm-line flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200">
+
+    <!-- Brand -->
+    <div class="h-16 px-4 flex items-center gap-3 border-b border-adm-line flex-shrink-0">
+      <div class="w-9 h-9 rounded-xl bg-accent-500 text-zinc-950 flex items-center justify-center font-extrabold text-sm shadow-lg shadow-accent-500/20">R</div>
+      <div class="leading-none">
+        <div class="text-sm font-extrabold tracking-tight text-white">REXAR<span class="text-accent-500">ADMIN</span></div>
+        <div class="text-[9px] text-zinc-500 mt-1 uppercase tracking-[0.18em] font-semibold">Control Panel</div>
+      </div>
+      <button onclick="toggleAdminSidebar(false)" class="ml-auto lg:hidden w-8 h-8 rounded-lg text-zinc-500 hover:text-white hover:bg-white/5 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto adm-scroll px-3 py-4 space-y-6 text-xs">
+
+      <div class="space-y-1">
+        <div class="px-3 pb-2 text-[10px] uppercase tracking-wider font-bold text-zinc-600">Utama</div>
+        <button onclick="switchAdminSub('dashboard')" id="adm-nav-dashboard" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs bg-accent-500/10 border-accent-500/30 text-accent-400 font-bold">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-gauge-high w-4 text-center"></i>Dashboard</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="px-3 pb-2 text-[10px] uppercase tracking-wider font-bold text-zinc-600">Transaksi</div>
+        <button onclick="switchAdminSub('verify')" id="adm-nav-verify" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-shield-halved w-4 text-center"></i>Verifikasi Bayar</span>
+          <span id="admin-pending-badge" class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">0</span>
+        </button>
+
+        <button onclick="switchAdminSub('orders')" id="adm-nav-orders" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-list-check w-4 text-center"></i>Semua Pesanan</span>
+          <span id="admin-all-orders-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="px-3 pb-2 text-[10px] uppercase tracking-wider font-bold text-zinc-600">Katalog &amp; Stok</div>
+        <button onclick="switchAdminSub('topup')" id="adm-nav-topup" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-bolt w-4 text-center"></i>Produk Top Up</span>
+          <span id="admin-game-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+
+        <button onclick="switchAdminSub('joki')" id="adm-nav-joki" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-trophy w-4 text-center"></i>Paket Jasa Joki</span>
+          <span id="admin-joki-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+
+        <button onclick="switchAdminSub('accounts')" id="adm-nav-accounts" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-gamepad w-4 text-center"></i>Stok JB Akun</span>
+          <span id="admin-acc-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+
+        <button onclick="switchAdminSub('games')" id="adm-nav-games" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-layer-group w-4 text-center"></i>Manajemen Game</span>
+          <span id="admin-games-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="px-3 pb-2 text-[10px] uppercase tracking-wider font-bold text-zinc-600">Manajemen</div>
+        <button onclick="switchAdminSub('payments')" id="adm-nav-payments" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-credit-card w-4 text-center"></i>Metode Pembayaran</span>
+          <span id="admin-pay-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+
+        <button onclick="switchAdminSub('vouchers')" id="adm-nav-vouchers" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-ticket w-4 text-center"></i>Voucher &amp; Promo</span>
+          <span id="admin-voucher-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+
+        <button onclick="switchAdminSub('users')" id="adm-nav-users" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-users-gear w-4 text-center"></i>Manajemen Pengguna</span>
+          <span id="admin-user-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="px-3 pb-2 text-[10px] uppercase tracking-wider font-bold text-zinc-600">Analitik</div>
+        <button onclick="switchAdminSub('report')" id="adm-nav-report" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-chart-line w-4 text-center"></i>Laporan Owner</span>
+          <i class="fa-solid fa-lock text-[10px] text-zinc-500" id="adm-report-lock-ico"></i>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="px-3 pb-2 text-[10px] uppercase tracking-wider font-bold text-zinc-600">Sistem</div>
+        <button onclick="switchAdminSub('settings')" id="adm-nav-settings" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-gear w-4 text-center"></i>Pengaturan Toko</span>
+        </button>
+
+        <button onclick="switchAdminSub('logs')" id="adm-nav-logs" class="w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>Log Aktivitas</span>
+          <span id="admin-log-count" class="text-[10px] text-zinc-500 font-mono">0</span>
+        </button>
+      </div>
+
+    </nav>
+
+    <!-- Sidebar footer -->
+    <div class="p-3 border-t border-adm-line flex-shrink-0">
+      <div class="rounded-xl bg-adm-card border border-adm-line p-3 flex items-center gap-3">
+        <div id="admin-avatar" class="w-9 h-9 rounded-full bg-accent-500/15 border border-accent-500/30 text-accent-400 font-bold text-[11px] flex items-center justify-center flex-shrink-0">AR</div>
+        <div class="min-w-0 flex-1">
+          <div id="admin-sidebar-name" class="text-xs font-bold text-white truncate">Admin Reza</div>
+          <span id="admin-sidebar-role" class="inline-block mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-accent-500/10 text-accent-400 border border-accent-500/20">ADMIN</span>
+        </div>
+        <button onclick="logoutAdmin()" title="Keluar" class="text-zinc-500 hover:text-red-400 transition-colors">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+      <a href="index.html" class="mt-2 w-full px-3 py-2 rounded-lg bg-adm-card border border-adm-line hover:border-accent-500/40 text-zinc-400 hover:text-white text-[11px] font-semibold flex items-center justify-center gap-2 transition-colors">
+        <i class="fa-solid fa-store text-[10px]"></i> Buka Storefront
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN AREA ================= -->
+  <div class="lg:pl-[260px] flex flex-col min-h-screen">
+
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-adm-panel/90 backdrop-blur border-b border-adm-line">
+      <div class="h-16 px-4 sm:px-6 flex items-center gap-3">
+        <button onclick="toggleAdminSidebar(true)" class="lg:hidden w-9 h-9 rounded-lg bg-adm-card border border-adm-line text-zinc-400 hover:text-white flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="min-w-0">
+          <h1 id="adm-page-title" class="text-sm sm:text-base font-bold text-white truncate leading-tight">Dashboard</h1>
+          <p id="adm-page-subtitle" class="text-[11px] text-zinc-500 truncate hidden sm:block mt-0.5">Ringkasan operasional toko hari ini</p>
+        </div>
+
+        <div class="ml-auto flex items-center gap-2">
+          <button onclick="switchAdminSub('verify')" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 hover:bg-red-500/20 text-[11px] font-semibold transition-colors">
+            <i class="fa-solid fa-clock text-[10px]"></i> Pending
+            <span id="admin-pending-badge-top" class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">0</span>
+          </button>
+
+          <div class="flex items-center bg-adm-card border border-adm-line rounded-lg p-0.5 text-[11px]">
+            <button onclick="switchAdminRole('ADMIN')" id="btn-role-admin" class="px-2.5 py-1 rounded font-bold bg-accent-500 text-zinc-950 transition-colors">Admin</button>
+            <button onclick="switchAdminRole('OWNER')" id="btn-role-owner" class="px-2.5 py-1 rounded font-medium text-zinc-400 hover:text-white transition-colors">Owner</button>
+          </div>
+
+          <a href="index.html" class="hidden sm:flex px-3 py-1.5 rounded-lg bg-adm-card border border-adm-line hover:border-accent-500/40 text-zinc-300 hover:text-white font-semibold text-[11px] items-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-store text-[10px]"></i>
+            <span class="hidden md:inline">Lihat Toko</span>
+          </a>
+
+          <button onclick="logoutAdmin()" class="w-9 h-9 rounded-lg bg-adm-card border border-adm-line hover:border-red-500/40 text-zinc-400 hover:text-red-400 flex items-center justify-center transition-colors" title="Keluar">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <main class="flex-1 w-full max-w-[1500px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+      <!-- ================= PANEL: DASHBOARD ================= -->
+      <div id="adm-panel-dashboard" class="space-y-4 sm:space-y-5">
+
+        <!-- Welcome banner -->
+        <div class="relative overflow-hidden rounded-2xl border border-adm-line bg-gradient-to-br from-[#1c1810] via-adm-card to-adm-card p-5 sm:p-6 adm-grid-bg">
+          <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-accent-500/10 blur-2xl pointer-events-none"></div>
+          <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-accent-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sistem Toko Online
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                Selamat datang, <span id="admin-operator-name">Admin Reza</span>
+              </h2>
+              <p class="text-xs text-zinc-400 max-w-xl">
+                Anda masuk sebagai <span id="admin-operator-role" class="text-accent-400 font-bold">ADMIN</span>.
+                Ada <span id="dash-pending-cta" class="text-red-400 font-bold">0</span> pembayaran menunggu verifikasi.
+              </p>
+              <p id="dash-date" class="text-[11px] text-zinc-500 font-mono">-</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="switchAdminSub('verify')" class="px-4 py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-shield-halved"></i> Verifikasi Sekarang
+              </button>
+              <button onclick="switchAdminSub('orders')" class="px-4 py-2.5 rounded-lg bg-adm-inner hover:bg-white/10 border border-adm-line text-white font-semibold text-xs flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-list-check"></i> Kelola Pesanan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI cards -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4 flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-zinc-500 font-medium block">Total Pesanan</span>
+              <strong id="kpi-orders" class="text-2xl font-bold text-white font-mono mt-1 block">0</strong>
+              <span class="text-[10px] text-zinc-600">Seluruh transaksi masuk</span>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-adm-inner border border-adm-line flex items-center justify-center text-zinc-400 flex-shrink-0">
+              <i class="fa-solid fa-receipt text-sm"></i>
+            </span>
+          </div>
+
+          <div class="rounded-2xl bg-adm-card border border-red-500/30 p-4 flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-zinc-500 font-medium block">Menunggu Verifikasi</span>
+              <strong id="kpi-pending" class="text-2xl font-bold text-red-400 font-mono mt-1 block">0</strong>
+              <span class="text-[10px] text-red-400/70">Perlu tindakan admin</span>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-400 flex-shrink-0">
+              <i class="fa-solid fa-clock text-sm"></i>
+            </span>
+          </div>
+
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4 flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-zinc-500 font-medium block">Stok Akun Ready</span>
+              <strong id="kpi-accounts" class="text-2xl font-bold text-emerald-400 font-mono mt-1 block">0</strong>
+              <span class="text-[10px] text-zinc-600">Listing siap dijual</span>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 flex-shrink-0">
+              <i class="fa-solid fa-gamepad text-sm"></i>
+            </span>
+          </div>
+
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4 flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-zinc-500 font-medium block">Katalog Top Up</span>
+              <strong id="kpi-services" class="text-2xl font-bold text-accent-400 font-mono mt-1 block">0</strong>
+              <span class="text-[10px] text-zinc-600">Game terdaftar</span>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-accent-500/10 border border-accent-500/25 flex items-center justify-center text-accent-400 flex-shrink-0">
+              <i class="fa-solid fa-bolt text-sm"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Pending queue + recent orders -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+          <div class="xl:col-span-5 rounded-2xl bg-adm-card border border-adm-line overflow-hidden">
+            <div class="px-4 py-3 border-b border-adm-line flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-white">Antrean Verifikasi</h3>
+                <p class="text-[10px] text-zinc-500 mt-0.5">Pembayaran yang menunggu audit</p>
+              </div>
+              <button onclick="switchAdminSub('verify')" class="text-[11px] font-semibold text-accent-400 hover:underline">Lihat semua</button>
+            </div>
+            <div id="dash-pending-list" class="divide-y divide-adm-line adm-scroll max-h-[340px] overflow-y-auto"></div>
+          </div>
+
+          <div class="xl:col-span-7 rounded-2xl bg-adm-card border border-adm-line overflow-hidden">
+            <div class="px-4 py-3 border-b border-adm-line flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-white">Pesanan Terbaru</h3>
+                <p class="text-[10px] text-zinc-500 mt-0.5">5 transaksi terakhir dari seluruh layanan</p>
+              </div>
+              <button onclick="switchAdminSub('orders')" class="text-[11px] font-semibold text-accent-400 hover:underline">Kelola</button>
+            </div>
+            <div id="dash-recent-orders" class="divide-y divide-adm-line"></div>
+          </div>
+        </div>
+
+        <!-- Revenue strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+            <span class="text-[11px] text-zinc-500 block">Omset Transaksi Selesai</span>
+            <strong id="dash-revenue" class="text-xl font-bold font-mono text-white mt-1 block">Rp 0</strong>
+            <span id="dash-done-count" class="text-[10px] text-zinc-500">0 transaksi selesai</span>
+          </div>
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+            <span class="text-[11px] text-zinc-500 block">Estimasi Laba Bersih (~18%)</span>
+            <strong id="dash-profit" class="text-xl font-bold font-mono text-emerald-400 mt-1 block">Rp 0</strong>
+            <span class="text-[10px] text-emerald-500/80">Rekapitulasi otomatis</span>
+          </div>
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+            <span class="text-[11px] text-zinc-500 block">Akun Terjual</span>
+            <strong id="dash-sold" class="text-xl font-bold font-mono text-accent-400 mt-1 block">0</strong>
+            <span class="text-[10px] text-zinc-500">Dari total listing marketplace</span>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+          <h3 class="text-xs font-bold text-white mb-3">Aksi Cepat</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <button onclick="switchAdminSub('topup')" class="p-3 rounded-xl bg-adm-inner border border-adm-line hover:border-accent-500/40 text-left transition-colors group">
+              <i class="fa-solid fa-bolt text-accent-400 mb-2 block"></i>
+              <span class="font-semibold text-white block">Atur Harga Top Up</span>
+              <span class="text-zinc-500">Update nominal</span>
+            </button>
+            <button onclick="switchAdminSub('joki')" class="p-3 rounded-xl bg-adm-inner border border-adm-line hover:border-accent-500/40 text-left transition-colors group">
+              <i class="fa-solid fa-trophy text-accent-400 mb-2 block"></i>
+              <span class="font-semibold text-white block">Tarif Joki</span>
+              <span class="text-zinc-500">Paket &amp; per bintang</span>
+            </button>
+            <button onclick="switchAdminSub('accounts'); openModalAddAccount()" class="p-3 rounded-xl bg-adm-inner border border-adm-line hover:border-accent-500/40 text-left transition-colors group">
+              <i class="fa-solid fa-plus text-accent-400 mb-2 block"></i>
+              <span class="font-semibold text-white block">Tambah Akun</span>
+              <span class="text-zinc-500">Listing marketplace</span>
+            </button>
+            <button onclick="switchAdminSub('report')" class="p-3 rounded-xl bg-adm-inner border border-adm-line hover:border-accent-500/40 text-left transition-colors group">
+              <i class="fa-solid fa-chart-line text-accent-400 mb-2 block"></i>
+              <span class="font-semibold text-white block">Laporan Owner</span>
+              <span class="text-zinc-500">Omset &amp; laba</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: VERIFIKASI BAYAR ================= -->
+      <div id="adm-panel-verify" class="hidden space-y-4">
+
+        <!-- Ringkasan antrean -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+            <span class="text-[11px] text-zinc-500 block">Antrean Pending</span>
+            <strong id="verify-count" class="text-xl font-bold font-mono text-red-400 mt-1 block">0</strong>
+            <span class="text-[10px] text-zinc-500">Menunggu audit admin</span>
+          </div>
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+            <span class="text-[11px] text-zinc-500 block">Total Nominal Pending</span>
+            <strong id="verify-total" class="text-xl font-bold font-mono text-white mt-1 block">Rp 0</strong>
+            <span class="text-[10px] text-zinc-500">Belum diverifikasi</span>
+          </div>
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+            <span class="text-[11px] text-zinc-500 block">Metode Terbanyak</span>
+            <strong id="verify-top-method" class="text-sm font-bold text-accent-400 mt-1.5 block">-</strong>
+            <span class="text-[10px] text-zinc-500">Dari antrean aktif</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Antrean Verifikasi Pembayaran</h3>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Klik tombol Audit untuk memeriksa bukti dan menyetujui transaksi</p>
+            </div>
+            <input type="text" id="adm-verif-search" oninput="ADM.page.verify=1; renderAdminOrders()" placeholder="Cari kode / nama / layanan..." class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-xs text-white w-full sm:w-60 focus:outline-none focus:border-accent-500">
+          </div>
+
+          <div class="overflow-x-auto adm-scroll">
+            <table class="w-full min-w-[860px] text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                  <th class="py-2.5 px-3 font-semibold">Kode</th>
+                  <th class="py-2.5 px-3 font-semibold">Pelanggan</th>
+                  <th class="py-2.5 px-3 font-semibold">Layanan &amp; Item</th>
+                  <th class="py-2.5 px-3 font-semibold">Total</th>
+                  <th class="py-2.5 px-3 font-semibold">Metode</th>
+                  <th class="py-2.5 px-3 font-semibold">Bukti</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adm-verif-tbody" class="divide-y divide-adm-line"></tbody>
+            </table>
+          </div>
+
+          <div id="adm-verify-pager" class="flex items-center justify-between pt-2 border-t border-adm-line text-xs text-zinc-400"></div>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: SEMUA PESANAN ================= -->
+      <div id="adm-panel-orders" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Daftar Semua Pesanan</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Filter dan ubah status transaksi pelanggan</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="text" id="adm-order-search" oninput="ADM.page.orders=1; renderAllOrdersTable()" placeholder="Cari kode / pelanggan..." class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-white w-44 focus:outline-none focus:border-accent-500">
+            <select id="adm-order-cat" onchange="ADM.page.orders=1; renderAllOrdersTable()" class="bg-adm-inner border border-adm-line rounded-lg px-2.5 py-1.5 text-white">
+              <option value="all">Semua Layanan</option>
+              <option value="topup">Top Up</option>
+              <option value="joki">Jasa Joki</option>
+              <option value="akun">JB Akun</option>
+            </select>
+            <select id="adm-order-filter" onchange="ADM.page.orders=1; renderAllOrdersTable()" class="bg-adm-inner border border-adm-line rounded-lg px-2.5 py-1.5 text-white">
+              <option value="all">Semua Status</option>
+              <option value="PENDING">PENDING</option>
+              <option value="DIPROSES">DIPROSES</option>
+              <option value="SELESAI">SELESAI</option>
+              <option value="DITOLAK">DITOLAK</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[720px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Kode</th>
+                <th class="py-2.5 px-3 font-semibold">Pelanggan</th>
+                <th class="py-2.5 px-3 font-semibold">Layanan &amp; Item</th>
+                <th class="py-2.5 px-3 font-semibold">Tujuan</th>
+                <th class="py-2.5 px-3 font-semibold">Total</th>
+                <th class="py-2.5 px-3 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody id="adm-all-orders-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+
+        <div id="adm-orders-pager" class="flex items-center justify-between pt-2 border-t border-adm-line text-xs text-zinc-400"></div>
+      </div>
+
+      <!-- ================= PANEL: PRODUK TOP UP ================= -->
+      <div id="adm-panel-topup" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Kelola Produk Top Up Game</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Perubahan harga langsung tersimpan dan tampil di halaman pelanggan</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="adm-game-select" onchange="ADM.page.topup=1; renderAdminTopupItems()" class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-white"></select>
+            <input type="text" id="adm-tu-search" oninput="ADM.page.topup=1; renderAdminTopupItems()" placeholder="Cari nominal..." class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-white w-36 focus:outline-none focus:border-accent-500">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[560px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Nama Item</th>
+                <th class="py-2.5 px-3 font-semibold">Kategori</th>
+                <th class="py-2.5 px-3 font-semibold">Harga Jual</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-topup-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+
+        <div id="adm-topup-pager" class="flex items-center justify-between pt-2 border-t border-adm-line text-xs text-zinc-400"></div>
+
+        <div class="pt-3 border-t border-adm-line flex flex-wrap gap-2 text-xs">
+          <input type="text" id="adm-new-tu-name" placeholder="Nama Item Baru (mis. 1000 Diamonds)" class="flex-1 min-w-[180px] bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+          <input type="number" id="adm-new-tu-price" placeholder="Harga (Rp)" class="w-32 bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-accent-500">
+          <button onclick="adminAddTopupItem()" class="px-4 py-2 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold transition-colors">+ Tambah Item</button>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: PAKET JASA JOKI ================= -->
+      <div id="adm-panel-joki" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Kelola Layanan &amp; Paket Jasa Joki</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Sinkron otomatis dengan halaman Jasa Joki pelanggan</p>
+          </div>
+          <input type="text" id="adm-jk-search" oninput="ADM.page.joki=1; renderAdminJokiItems()" placeholder="Cari paket joki..." class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-xs text-white w-44 focus:outline-none focus:border-accent-500">
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[560px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Nama Layanan / Paket</th>
+                <th class="py-2.5 px-3 font-semibold">Tipe</th>
+                <th class="py-2.5 px-3 font-semibold">Tarif</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-joki-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+
+        <div id="adm-joki-pager" class="flex items-center justify-between pt-2 border-t border-adm-line text-xs text-zinc-400"></div>
+
+        <div class="pt-3 border-t border-adm-line flex flex-wrap gap-2 text-xs">
+          <input type="text" id="adm-new-jk-name" placeholder="Nama Paket Joki Baru" class="flex-1 min-w-[180px] bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+          <input type="number" id="adm-new-jk-price" placeholder="Tarif (Rp)" class="w-32 bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-accent-500">
+          <button onclick="adminAddJokiItem()" class="px-4 py-2 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold transition-colors">+ Tambah Paket</button>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: STOK JB AKUN ================= -->
+      <div id="adm-panel-accounts" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Manajemen Stok JB Akun</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Kelola listing akun yang tampil di marketplace</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="text" id="adm-acc-search" oninput="ADM.page.accounts=1; renderAdminAccountsTable()" placeholder="Cari kode/judul..." class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-white w-40 focus:outline-none focus:border-accent-500">
+            <select id="adm-acc-status-filter" onchange="ADM.page.accounts=1; renderAdminAccountsTable()" class="bg-adm-inner border border-adm-line rounded-lg px-2.5 py-1.5 text-white">
+              <option value="all">Semua Status</option>
+              <option value="READY">READY</option>
+              <option value="SOLD">SOLD</option>
+            </select>
+            <button onclick="openModalAddAccount()" class="px-3 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold transition-colors">+ Tambah Akun</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[820px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Kode</th>
+                <th class="py-2.5 px-3 font-semibold">Game</th>
+                <th class="py-2.5 px-3 font-semibold">Judul Akun</th>
+                <th class="py-2.5 px-3 font-semibold">Spek</th>
+                <th class="py-2.5 px-3 font-semibold">Harga</th>
+                <th class="py-2.5 px-3 font-semibold">Status</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-accounts-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+
+        <div id="adm-accounts-pager" class="flex items-center justify-between pt-2 border-t border-adm-line text-xs text-zinc-400"></div>
+      </div>
+
+      <!-- ================= PANEL: LAPORAN OWNER ================= -->
+      <div id="adm-panel-report" class="hidden space-y-4">
+
+        <div class="rounded-2xl bg-adm-card border border-adm-line p-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Rekapitulasi Laporan Penjualan <span class="text-accent-400">(Khusus Owner)</span></h3>
+              <p class="text-xs text-zinc-500 mt-0.5">Dihitung otomatis dari transaksi Top Up, Jasa Joki, dan JB Akun berstatus selesai.</p>
+            </div>
+            <div id="owner-report-controls" class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-2 bg-adm-inner border border-adm-line rounded-lg px-2.5 py-1.5">
+                <i class="fa-regular fa-calendar text-[11px] text-zinc-500"></i>
+                <select id="rep-period" onchange="renderOwnerReport()" class="bg-transparent text-xs text-white focus:outline-none">
+                  <option value="7">7 Hari Terakhir</option>
+                  <option value="30" selected>30 Hari Terakhir</option>
+                  <option value="90">90 Hari Terakhir</option>
+                  <option value="all">Semua Waktu</option>
+                </select>
+              </label>
+              <div id="owner-export-btns" class="flex items-center gap-2">
+                <button onclick="showToast('Laporan Penjualan PDF berhasil dibuat.', 'success')" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
+                  <i class="fa-solid fa-file-pdf"></i> Ekspor PDF
+                </button>
+                <button onclick="exportReportCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
+                  <i class="fa-solid fa-file-csv"></i> Ekspor CSV
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="owner-report-content" class="hidden space-y-4">
+
+          <!-- KPI ringkasan -->
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-zinc-500">Total Omset</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-wallet text-[10px]"></i></span>
+              </div>
+              <strong id="rep-total-revenue" class="text-lg font-bold font-mono text-white mt-2 block">Rp 0</strong>
+              <span id="rep-total-count" class="text-[10px] text-zinc-500">0 transaksi selesai</span>
+            </div>
+            <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-zinc-500">Estimasi Laba Bersih</span>
+                <span class="w-7 h-7 rounded-lg bg-accent-500/10 border border-accent-500/25 text-accent-400 flex items-center justify-center"><i class="fa-solid fa-chart-line text-[10px]"></i></span>
+              </div>
+              <strong id="rep-total-profit" class="text-lg font-bold font-mono text-emerald-400 mt-2 block">Rp 0</strong>
+              <span class="text-[10px] text-emerald-500">Margin rata-rata 18%</span>
+            </div>
+            <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-zinc-500">Rata-rata / Transaksi</span>
+                <span class="w-7 h-7 rounded-lg bg-sky-500/10 border border-sky-500/25 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-receipt text-[10px]"></i></span>
+              </div>
+              <strong id="rep-avg-order" class="text-lg font-bold font-mono text-white mt-2 block">Rp 0</strong>
+              <span id="rep-avg-note" class="text-[10px] text-zinc-500">Dari 0 transaksi</span>
+            </div>
+            <div class="rounded-2xl bg-adm-card border border-adm-line p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-zinc-500">Hari Terbaik</span>
+                <span class="w-7 h-7 rounded-lg bg-purple-500/10 border border-purple-500/25 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-trophy text-[10px]"></i></span>
+              </div>
+              <strong id="rep-best-day" class="text-sm font-bold text-white mt-2.5 block">-</strong>
+              <span id="rep-best-day-value" class="text-[10px] text-zinc-500">Belum ada transaksi</span>
+            </div>
+          </div>
+
+          <!-- Tren omset + komposisi layanan -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+            <div class="xl:col-span-2 rounded-2xl bg-adm-card border border-adm-line p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-adm-line pb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-white">Tren Omset</h3>
+                  <p id="rep-period-label" class="text-[11px] text-zinc-500 mt-0.5">30 hari terakhir</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] text-zinc-500 block">Total periode</span>
+                  <strong id="rep-trend-total" class="text-sm font-bold font-mono text-accent-400">Rp 0</strong>
+                </div>
+              </div>
+              <div id="rep-trend-chart" class="flex items-end gap-1 sm:gap-1.5 h-44 mt-4"></div>
+            </div>
+
+            <div class="rounded-2xl bg-adm-card border border-adm-line p-5">
+              <div class="border-b border-adm-line pb-3">
+                <h3 class="text-sm font-bold text-white">Komposisi Layanan</h3>
+                <p class="text-[11px] text-zinc-500 mt-0.5">Kontribusi omset per layanan</p>
+              </div>
+              <div id="rep-service-composition" class="space-y-4 mt-4"></div>
+            </div>
+          </div>
+
+          <!-- Produk terlaris + metode pembayaran -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-adm-card border border-adm-line p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-adm-line pb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-white">Produk Terlaris</h3>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">5 produk dengan omset tertinggi</p>
+                </div>
+                <i class="fa-solid fa-fire text-amber-400 text-sm"></i>
+              </div>
+              <div class="overflow-x-auto adm-scroll">
+                <table class="w-full min-w-[420px] text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                      <th class="py-2 px-3 font-semibold">Produk</th>
+                      <th class="py-2 px-3 font-semibold">Terjual</th>
+                      <th class="py-2 px-3 font-semibold text-right">Omset</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-top-products" class="divide-y divide-adm-line"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-adm-card border border-adm-line p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-adm-line pb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-white">Metode Pembayaran</h3>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">Distribusi transaksi selesai</p>
+                </div>
+                <i class="fa-solid fa-credit-card text-sky-400 text-sm"></i>
+              </div>
+              <div class="overflow-x-auto adm-scroll">
+                <table class="w-full min-w-[420px] text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                      <th class="py-2 px-3 font-semibold">Metode</th>
+                      <th class="py-2 px-3 font-semibold">Transaksi</th>
+                      <th class="py-2 px-3 font-semibold text-right">Nominal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-payment-table" class="divide-y divide-adm-line"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaksi terbaru -->
+          <div class="rounded-2xl bg-adm-card border border-adm-line p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-adm-line pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Transaksi Selesai Terbaru</h3>
+                <p id="rep-status-note" class="text-[11px] text-zinc-500 mt-0.5">0 pending • 0 ditolak</p>
+              </div>
+              <button onclick="switchAdminSub('orders')" class="text-[11px] text-accent-400 hover:underline">Lihat semua pesanan <i class="fa-solid fa-arrow-right text-[9px] ml-1"></i></button>
+            </div>
+            <div class="overflow-x-auto adm-scroll">
+              <table class="w-full min-w-[780px] text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                    <th class="py-2 px-3 font-semibold">Kode</th>
+                    <th class="py-2 px-3 font-semibold">Pelanggan</th>
+                    <th class="py-2 px-3 font-semibold">Item</th>
+                    <th class="py-2 px-3 font-semibold">Metode</th>
+                    <th class="py-2 px-3 font-semibold text-right">Total</th>
+                    <th class="py-2 px-3 font-semibold text-right">Tanggal</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-recent-orders" class="divide-y divide-adm-line"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="owner-locked-notice" class="hidden p-4 rounded-xl bg-adm-inner border border-adm-line text-xs text-zinc-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-lock text-accent-500 text-sm"></i>
+            <span>Menu rekapitulasi omset dan ekspor laporan hanya dapat dibuka oleh peran <strong class="text-white">Owner (Pemilik Toko)</strong>.</span>
+          </div>
+          <button onclick="switchAdminRole('OWNER')" class="px-3.5 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs whitespace-nowrap transition-colors">Beralih ke Role Owner</button>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: MANAJEMEN GAME ================= -->
+      <div id="adm-panel-games" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Manajemen Game</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Tambah, ubah, dan hapus game pada katalog top up</p>
+          </div>
+          <button onclick="openGameModal()" class="px-3 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs transition-colors">
+            <i class="fa-solid fa-plus mr-1"></i> Tambah Game
+          </button>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[720px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Kode</th>
+                <th class="py-2.5 px-3 font-semibold">Nama Game</th>
+                <th class="py-2.5 px-3 font-semibold">Publisher</th>
+                <th class="py-2.5 px-3 font-semibold">Kategori</th>
+                <th class="py-2.5 px-3 font-semibold">Jumlah Item</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-games-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: METODE PEMBAYARAN ================= -->
+      <div id="adm-panel-payments" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Metode Pembayaran</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Kelola channel pembayaran, biaya admin, dan nomor rekening</p>
+          </div>
+          <button onclick="openPaymentModal()" class="px-3 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs transition-colors">
+            <i class="fa-solid fa-plus mr-1"></i> Tambah Metode
+          </button>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[760px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Nama</th>
+                <th class="py-2.5 px-3 font-semibold">Tipe</th>
+                <th class="py-2.5 px-3 font-semibold">Biaya Admin</th>
+                <th class="py-2.5 px-3 font-semibold">Nomor / Rekening</th>
+                <th class="py-2.5 px-3 font-semibold">Status</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-payments-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: VOUCHER & PROMO ================= -->
+      <div id="adm-panel-vouchers" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Voucher &amp; Promo</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Buat kode diskon untuk pelanggan saat checkout</p>
+          </div>
+          <button onclick="openVoucherModal()" class="px-3 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs transition-colors">
+            <i class="fa-solid fa-plus mr-1"></i> Buat Voucher
+          </button>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[720px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Kode</th>
+                <th class="py-2.5 px-3 font-semibold">Tipe Diskon</th>
+                <th class="py-2.5 px-3 font-semibold">Nilai</th>
+                <th class="py-2.5 px-3 font-semibold">Min. Transaksi</th>
+                <th class="py-2.5 px-3 font-semibold">Pemakaian</th>
+                <th class="py-2.5 px-3 font-semibold">Status</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-vouchers-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: MANAJEMEN PENGGUNA ================= -->
+      <div id="adm-panel-users" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Manajemen Pengguna</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Kelola akun pelanggan, admin, dan owner</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="text" id="adm-user-search" oninput="renderUsers()" placeholder="Cari nama / username..." class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-white w-48 focus:outline-none focus:border-accent-500">
+            <button onclick="openUserModal()" class="px-3 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold transition-colors">
+              <i class="fa-solid fa-plus mr-1"></i> Tambah Pengguna
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[720px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Nama</th>
+                <th class="py-2.5 px-3 font-semibold">Username</th>
+                <th class="py-2.5 px-3 font-semibold">Role</th>
+                <th class="py-2.5 px-3 font-semibold">Provider</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-users-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= PANEL: PENGATURAN TOKO ================= -->
+      <div id="adm-panel-settings" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="border-b border-adm-line pb-3">
+          <h3 class="text-sm font-bold text-white">Pengaturan Toko</h3>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Informasi ini dipakai untuk identitas toko dan kontak layanan pelanggan</p>
+        </div>
+
+        <form onsubmit="saveStoreSettings(event)" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-zinc-400 block mb-1">Nama Toko</label>
+              <input type="text" id="set-store-name" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">Tagline</label>
+              <input type="text" id="set-store-tagline" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">Nomor WhatsApp CS</label>
+              <input type="text" id="set-store-wa" placeholder="628xxxxxxxxxx" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-accent-500">
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">Email CS</label>
+              <input type="email" id="set-store-email" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">Alamat</label>
+              <input type="text" id="set-store-address" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">Jam Operasional</label>
+              <input type="text" id="set-store-hours" placeholder="08.00 – 23.00 WIB" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="text-zinc-400 block mb-1">Teks Pengumuman / Banner Toko</label>
+            <textarea id="set-store-announcement" rows="2" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500 resize-none"></textarea>
+          </div>
+
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-adm-inner border border-adm-line cursor-pointer">
+            <input type="checkbox" id="set-store-maintenance" class="accent-amber-500 w-4 h-4">
+            <span>
+              <span class="block font-semibold text-white">Mode Maintenance</span>
+              <span class="block text-[11px] text-zinc-500">Tampilkan pemberitahuan bahwa toko sedang dalam perawatan</span>
+            </span>
+          </label>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold transition-colors">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
+            </button>
+            <button type="button" onclick="loadStoreSettingsForm()" class="px-4 py-2 rounded-lg bg-adm-inner border border-adm-line hover:border-accent-500/40 text-zinc-300 font-semibold transition-colors">Reset Form</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ================= PANEL: LOG AKTIVITAS ================= -->
+      <div id="adm-panel-logs" class="hidden rounded-2xl bg-adm-card border border-adm-line p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adm-line pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Log Aktivitas Admin</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Riwayat tindakan operator pada panel admin</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="text" id="adm-log-search" oninput="renderLogs()" placeholder="Cari aktivitas..." class="bg-adm-inner border border-adm-line rounded-lg px-3 py-1.5 text-white w-44 focus:outline-none focus:border-accent-500">
+            <button onclick="clearActivityLogs()" class="px-3 py-1.5 rounded-lg bg-adm-inner border border-adm-line hover:border-red-500/40 text-zinc-300 hover:text-red-400 font-semibold transition-colors">
+              <i class="fa-solid fa-trash-can mr-1"></i> Bersihkan
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto adm-scroll">
+          <table class="w-full min-w-[720px] text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-adm-inner text-zinc-400 border-b border-adm-line">
+                <th class="py-2.5 px-3 font-semibold">Waktu</th>
+                <th class="py-2.5 px-3 font-semibold">Aktor</th>
+                <th class="py-2.5 px-3 font-semibold">Aksi</th>
+                <th class="py-2.5 px-3 font-semibold">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="adm-logs-tbody" class="divide-y divide-adm-line"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="border-t border-adm-line px-4 sm:px-6 py-4 text-[10px] text-zinc-600 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>&copy; 2026 REXAR STORE — Admin Control Panel</span>
+      <span class="font-mono">v1.0 • Panel terpisah dari storefront</span>
+    </footer>
+  </div>
+
+  <!-- MODAL: TAMBAH AKUN JB -->
+  <div id="modal-add-account" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-adm-card border border-adm-line rounded-2xl max-w-lg w-full p-6 space-y-4 relative my-8">
+      <div class="flex items-center justify-between border-b border-adm-line pb-3">
+        <h3 class="text-sm font-bold text-white">Tambah Stok Akun Baru ke Marketplace</h3>
+        <button onclick="closeModalAddAccount()" class="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="saveNewAccountFromModal(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-zinc-400 block mb-1">Game</label>
+            <select id="add-acc-game" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="MLBB">Mobile Legends</option>
+              <option value="FF">Free Fire</option>
+              <option value="PUBG">PUBG Mobile</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Tier / Rank</label>
+            <select id="add-acc-tier" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="Immortal">Mythical Immortal</option>
+              <option value="Glory">Mythical Glory</option>
+              <option value="Mythic">Mythic</option>
+              <option value="Master">Master (FF)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-zinc-400 block mb-1">Judul Listing Akun</label>
+          <input type="text" id="add-acc-title" required placeholder="[MLBB] Sultan 350 Skin | KOF Chou | All Unbind" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-zinc-400 block mb-1">Total Hero</label>
+            <input type="number" id="add-acc-hero" value="120" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Total Skin</label>
+            <input type="number" id="add-acc-skin" value="250" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Winrate</label>
+            <input type="text" id="add-acc-wr" value="65.4%" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-zinc-400 block mb-1">Status Bind</label>
+            <select id="add-acc-bind" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="Monsep (Moonton Sepaket) Email Siap Ganti">Monsep (Moonton Sepaket)</option>
+              <option value="All Unbind 3rd Party Bersih">All Unbind (No Minus)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Harga Jual (Rp)</label>
+            <input type="number" id="add-acc-price" value="950000" required class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs mt-2 transition-colors">
+          Simpan &amp; Posting ke Marketplace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AUDIT PEMBAYARAN -->
+  <div id="modal-audit" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-adm-card border border-adm-line rounded-2xl max-w-2xl w-full p-6 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-adm-line pb-3 gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-white">Detail Audit Pembayaran</h3>
+          <span id="audit-code" class="text-xs font-mono text-accent-400">-</span>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <span id="audit-status" class="bg-accent-500/20 text-accent-400 text-xs font-bold px-2.5 py-0.5 rounded border border-accent-500/30">PENDING</span>
+          <button onclick="closeAuditModal()" class="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="bg-adm-inner border border-emerald-500/30 rounded-xl p-3.5 space-y-2 text-xs">
+        <span class="font-bold text-emerald-400 block">Validasi Mutasi &amp; ID Transaksi:</span>
+        <div class="flex items-start gap-2 text-zinc-300">
+          <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+          <div>
+            <span>ID Referensi: <strong id="audit-proof-code" class="text-white font-mono">-</strong></span>
+            <span class="text-[11px] text-emerald-400 block mt-0.5">✓ Unik. Belum pernah dipakai di transaksi lain.</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-2 text-zinc-300">
+          <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+          <div>
+            <span>Nominal Transfer: <strong id="audit-amount-check" class="text-accent-400 font-mono">-</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs bg-adm-inner p-3.5 rounded-xl border border-adm-line">
+        <div>
+          <span class="text-zinc-500 block">Pelanggan:</span>
+          <span id="audit-cust" class="font-bold text-white">-</span>
+        </div>
+        <div>
+          <span class="text-zinc-500 block">Layanan / Produk:</span>
+          <span id="audit-item" class="font-bold text-white">-</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <span class="text-zinc-500 block">Data Tujuan / Login:</span>
+          <span id="audit-dest" class="font-mono text-zinc-200 break-words">-</span>
+        </div>
+        <div>
+          <span class="text-zinc-500 block">Metode Pembayaran:</span>
+          <span id="audit-pay" class="font-bold text-white">-</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button onclick="adminApproveOrder()" class="py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-check"></i> Setujui &amp; Proses
+        </button>
+        <button onclick="adminRejectOrder()" class="py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+          <i class="fa-solid fa-xmark"></i> Tolak Pembayaran
+        </button>
+      </div>
+      <p class="text-[10px] text-zinc-500 text-center">Pastikan nominal transfer dan ID referensi cocok sebelum menyetujui pesanan.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: GAME -->
+  <div id="modal-game" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-adm-card border border-adm-line rounded-2xl max-w-md w-full p-6 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-adm-line pb-3">
+        <h3 id="modal-game-title" class="text-sm font-bold text-white">Tambah Game</h3>
+        <button onclick="closeGameModal()" class="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="saveGameFromModal(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="game-edit-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-zinc-400 block mb-1">Kode Game</label>
+            <input type="text" id="game-code" required placeholder="MLBB" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono uppercase focus:outline-none focus:border-accent-500">
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Kategori</label>
+            <select id="game-category" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="moba">MOBA</option>
+              <option value="fps">Battle Royale &amp; FPS</option>
+              <option value="rpg">RPG &amp; Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-zinc-400 block mb-1">Nama Game</label>
+          <input type="text" id="game-name" required placeholder="Mobile Legends: Bang Bang" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-zinc-400 block mb-1">Publisher</label>
+            <input type="text" id="game-publisher" placeholder="Moonton" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Ikon</label>
+            <select id="game-icon" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="fa-gamepad">Gamepad</option>
+              <option value="fa-crown">Crown</option>
+              <option value="fa-fire">Fire</option>
+              <option value="fa-crosshairs">Crosshairs</option>
+              <option value="fa-wand-sparkles">Magic</option>
+              <option value="fa-shield-halved">Shield</option>
+              <option value="fa-chess-king">Chess King</option>
+              <option value="fa-bullseye">Bullseye</option>
+              <option value="fa-cubes">Cubes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closeGameModal()" class="py-2.5 rounded-lg bg-adm-inner border border-adm-line text-zinc-300 font-semibold">Batal</button>
+          <button type="submit" class="py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold">Simpan Game</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: METODE PEMBAYARAN -->
+  <div id="modal-payment" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-adm-card border border-adm-line rounded-2xl max-w-md w-full p-6 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-adm-line pb-3">
+        <h3 id="modal-payment-title" class="text-sm font-bold text-white">Tambah Metode Pembayaran</h3>
+        <button onclick="closePaymentModal()" class="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="savePaymentFromModal(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="pay-edit-id">
+        <div>
+          <label class="text-zinc-400 block mb-1">Nama Metode</label>
+          <input type="text" id="pay-name" required placeholder="DANA E-Wallet" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-zinc-400 block mb-1">Tipe</label>
+            <select id="pay-type" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="qris">QRIS</option>
+              <option value="ewallet">E-Wallet</option>
+              <option value="bank">Transfer Bank</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Biaya Admin (Rp)</label>
+            <input type="number" id="pay-fee" value="0" min="0" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-accent-500">
+          </div>
+        </div>
+        <div>
+          <label class="text-zinc-400 block mb-1">Nomor / Rekening Tujuan</label>
+          <input type="text" id="pay-account" placeholder="081234567890 atau 1234567890 a.n. REXAR" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+        </div>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-adm-inner border border-adm-line cursor-pointer">
+          <input type="checkbox" id="pay-active" checked class="accent-amber-500 w-4 h-4">
+          <span class="font-semibold text-white">Aktifkan metode ini</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closePaymentModal()" class="py-2.5 rounded-lg bg-adm-inner border border-adm-line text-zinc-300 font-semibold">Batal</button>
+          <button type="submit" class="py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold">Simpan Metode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VOUCHER -->
+  <div id="modal-voucher" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-adm-card border border-adm-line rounded-2xl max-w-md w-full p-6 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-adm-line pb-3">
+        <h3 id="modal-voucher-title" class="text-sm font-bold text-white">Buat Voucher</h3>
+        <button onclick="closeVoucherModal()" class="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="saveVoucherFromModal(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="voucher-edit-code">
+        <div>
+          <label class="text-zinc-400 block mb-1">Kode Voucher</label>
+          <input type="text" id="voucher-code" required placeholder="REXAR10" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono uppercase focus:outline-none focus:border-accent-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-zinc-400 block mb-1">Tipe Diskon</label>
+            <select id="voucher-type" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="percent">Persen (%)</option>
+              <option value="nominal">Nominal (Rp)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Nilai Diskon</label>
+            <input type="number" id="voucher-value" required value="10" min="1" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-accent-500">
+          </div>
+        </div>
+        <div>
+          <label class="text-zinc-400 block mb-1">Minimal Transaksi (Rp)</label>
+          <input type="number" id="voucher-min" value="0" min="0" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-accent-500">
+        </div>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-adm-inner border border-adm-line cursor-pointer">
+          <input type="checkbox" id="voucher-active" checked class="accent-amber-500 w-4 h-4">
+          <span class="font-semibold text-white">Aktifkan voucher ini</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closeVoucherModal()" class="py-2.5 rounded-lg bg-adm-inner border border-adm-line text-zinc-300 font-semibold">Batal</button>
+          <button type="submit" class="py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold">Simpan Voucher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGGUNA -->
+  <div id="modal-user" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-adm-card border border-adm-line rounded-2xl max-w-md w-full p-6 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-adm-line pb-3">
+        <h3 id="modal-user-title" class="text-sm font-bold text-white">Tambah Pengguna</h3>
+        <button onclick="closeUserModal()" class="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="saveUserFromModal(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="user-edit-username">
+        <div>
+          <label class="text-zinc-400 block mb-1">Nama Lengkap</label>
+          <input type="text" id="user-name" required placeholder="Nama pengguna" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-zinc-400 block mb-1">Username</label>
+            <input type="text" id="user-username" required placeholder="username" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+          </div>
+          <div>
+            <label class="text-zinc-400 block mb-1">Role</label>
+            <select id="user-role" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white">
+              <option value="MEMBER">Member</option>
+              <option value="ADMIN">Admin</option>
+              <option value="OWNER">Owner</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-zinc-400 block mb-1">Password <span class="text-zinc-600">(kosongkan jika tidak diubah)</span></label>
+          <input type="text" id="user-password" placeholder="••••••" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-accent-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closeUserModal()" class="py-2.5 rounded-lg bg-adm-inner border border-adm-line text-zinc-300 font-semibold">Batal</button>
+          <button type="submit" class="py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold">Simpan Pengguna</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-shelf" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="store.js"></script>
+  <script>
+    const DEFAULT_PAYMENT_METHODS = [
+      { id: 'qris', name: 'QRIS Instan', type: 'qris', fee: 0, account: 'REXAR STORE', active: true },
+      { id: 'dana', name: 'DANA E-Wallet', type: 'ewallet', fee: 0, account: '081234567890', active: true },
+      { id: 'gopay', name: 'GoPay', type: 'ewallet', fee: 0, account: '081234567890', active: true },
+      { id: 'ovo', name: 'OVO', type: 'ewallet', fee: 0, account: '081234567890', active: true },
+      { id: 'bca', name: 'Transfer BCA', type: 'bank', fee: 0, account: '1234567890 a.n. REXAR STORE', active: true },
+      { id: 'mandiri', name: 'Transfer Mandiri', type: 'bank', fee: 2500, account: '9876543210 a.n. REXAR STORE', active: false }
+    ];
+
+    const DEFAULT_VOUCHERS = [
+      { code: 'REXAR10', type: 'percent', value: 10, min: 50000, active: true, used: 24 },
+      { code: 'HEMAT5K', type: 'nominal', value: 5000, min: 30000, active: true, used: 11 },
+      { code: 'NEWBIE', type: 'percent', value: 5, min: 0, active: false, used: 0 }
+    ];
+
+    const DEFAULT_STORE_SETTINGS = {
+      name: 'REXAR STORE',
+      tagline: 'Digital Gaming Store',
+      whatsapp: '6281234567890',
+      email: 'cs@rexarstore.id',
+      address: 'Majalengka, Jawa Barat',
+      hours: '08.00 – 23.00 WIB',
+      announcement: 'Layanan Top Up Otomatis 24 Jam & Marketplace Akun Game Bergaransi Anti-HB',
+      maintenance: false
+    };
+
+    const DEFAULT_USERS = [
+      { username: 'admin', pass: 'admin123', name: 'Admin Reza', role: 'ADMIN' },
+      { username: 'owner', pass: 'owner123', name: 'Owner REXAR', role: 'OWNER' },
+      { username: 'desta', pass: '123456', name: 'Desta Erlangga', role: 'MEMBER' }
+    ];
+
+    const ADM = {
+      gamesCatalog: loadLS('rexar_games_catalog', DEFAULT_GAMES_CATALOG),
+      jokiItems: loadLS('rexar_joki_items', DEFAULT_JOKI_ITEMS),
+      accounts: loadLS('rexar_accounts', DEFAULT_ACCOUNTS),
+      orders: loadLS('rexar_orders', DEFAULT_ORDERS),
+      payments: loadLS('rexar_payment_methods', DEFAULT_PAYMENT_METHODS),
+      vouchers: loadLS('rexar_vouchers', DEFAULT_VOUCHERS),
+      users: loadLS('rexar_users', DEFAULT_USERS),
+      settings: loadLS('rexar_store_settings', DEFAULT_STORE_SETTINGS),
+      logs: loadLS('rexar_activity_log', []),
+      selectedAudit: null,
+      currentUser: null,
+      currentTab: 'dashboard',
+      page: { verify: 1, orders: 1, topup: 1, joki: 1, accounts: 1 },
+      perPage: 5
+    };
+
+    const ADMIN_TAB_META = {
+      dashboard: ['Dashboard', 'Ringkasan operasional toko hari ini'],
+      verify: ['Verifikasi Pembayaran', 'Audit bukti transfer dan setujui pesanan'],
+      orders: ['Semua Pesanan', 'Kelola status seluruh transaksi pelanggan'],
+      topup: ['Produk Top Up', 'Atur katalog game dan harga nominal'],
+      joki: ['Paket Jasa Joki', 'Atur tarif layanan joki rank'],
+      accounts: ['Stok JB Akun', 'Kelola listing akun marketplace'],
+      games: ['Manajemen Game', 'Tambah, ubah, dan hapus game pada katalog'],
+      payments: ['Metode Pembayaran', 'Kelola channel pembayaran dan rekening'],
+      vouchers: ['Voucher & Promo', 'Atur kode diskon untuk pelanggan'],
+      users: ['Manajemen Pengguna', 'Kelola akun member, admin, dan owner'],
+      report: ['Laporan Owner', 'Rekapitulasi omset dan laba toko'],
+      settings: ['Pengaturan Toko', 'Identitas toko dan kontak layanan pelanggan'],
+      logs: ['Log Aktivitas', 'Riwayat tindakan operator pada panel admin']
+    };
+
+    const ADM_NAV_BASE = 'w-full px-3 py-2.5 rounded-lg flex items-center justify-between gap-2 border text-left transition-colors text-xs';
+    const ADM_NAV_ON = ' bg-accent-500/10 border-accent-500/30 text-accent-400 font-bold';
+    const ADM_NAV_OFF = ' border-transparent text-zinc-400 hover:text-white hover:bg-white/5 font-medium';
+
+    function initAdminSession() {
+      let u = null;
+      try { u = JSON.parse(localStorage.getItem('rexar_current_user')); } catch(e) {}
+      if (!u || (u.role !== 'ADMIN' && u.role !== 'OWNER')) {
+        u = { username: 'admin', name: 'Admin Reza', role: 'ADMIN' };
+        saveLS('rexar_current_user', u);
+      }
+      ADM.currentUser = u;
+      applyAdminRBAC();
+    }
+
+    function switchAdminRole(role) {
+      ADM.currentUser = role === 'OWNER'
+        ? { username: 'owner', name: 'Owner REXAR', role: 'OWNER' }
+        : { username: 'admin', name: 'Admin Reza', role: 'ADMIN' };
+      saveLS('rexar_current_user', ADM.currentUser);
+      applyAdminRBAC();
+      logActivity('Ganti Peran', `Peran aktif beralih ke ${role}`);
+      showToast(`Peran aktif beralih ke ${role}`, 'info');
+    }
+
+    function applyAdminRBAC() {
+      if (!ADM.currentUser) return;
+      const isOwner = ADM.currentUser.role === 'OWNER';
+      const initials = ADM.currentUser.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+      document.getElementById('admin-operator-name').innerText = ADM.currentUser.name;
+      document.getElementById('admin-operator-role').innerText = ADM.currentUser.role;
+      document.getElementById('admin-sidebar-name').innerText = ADM.currentUser.name;
+      document.getElementById('admin-sidebar-role').innerText = ADM.currentUser.role;
+      document.getElementById('admin-avatar').innerText = initials;
+
+      document.getElementById('btn-role-admin').className = !isOwner
+        ? 'px-2.5 py-1 rounded font-bold bg-accent-500 text-zinc-950 transition-colors'
+        : 'px-2.5 py-1 rounded font-medium text-zinc-400 hover:text-white transition-colors';
+      document.getElementById('btn-role-owner').className = isOwner
+        ? 'px-2.5 py-1 rounded font-bold bg-accent-500 text-zinc-950 transition-colors'
+        : 'px-2.5 py-1 rounded font-medium text-zinc-400 hover:text-white transition-colors';
+
+      document.getElementById('adm-report-lock-ico').classList.toggle('hidden', isOwner);
+      document.getElementById('owner-report-controls').classList.toggle('hidden', !isOwner);
+      document.getElementById('owner-export-btns').classList.toggle('hidden', !isOwner);
+      document.getElementById('owner-report-content').classList.toggle('hidden', !isOwner);
+      document.getElementById('owner-locked-notice').classList.toggle('hidden', isOwner);
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem('rexar_current_user');
+      window.location.href = 'login.html';
+    }
+
+    function toggleAdminSidebar(open) {
+      const sb = document.getElementById('admin-sidebar');
+      const ov = document.getElementById('admin-overlay');
+      const isOpen = typeof open === 'boolean' ? open : sb.classList.contains('-translate-x-full');
+      sb.classList.toggle('-translate-x-full', !isOpen);
+      ov.classList.toggle('hidden', !isOpen);
+    }
+
+    function switchAdminSub(tab) {
+      if (!ADMIN_TAB_META[tab]) tab = 'dashboard';
+      ADM.currentTab = tab;
+
+      ['dashboard', 'verify', 'orders', 'topup', 'joki', 'accounts', 'games', 'payments', 'vouchers', 'users', 'report', 'settings', 'logs'].forEach(t => {
+        const panel = document.getElementById(`adm-panel-${t}`);
+        const nav = document.getElementById(`adm-nav-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (nav) nav.className = ADM_NAV_BASE + (t === tab ? ADM_NAV_ON : ADM_NAV_OFF);
+      });
+
+      const meta = ADMIN_TAB_META[tab];
+      document.getElementById('adm-page-title').innerText = meta[0];
+      document.getElementById('adm-page-subtitle').innerText = meta[1];
+
+      if (window.innerWidth < 1024) toggleAdminSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'verify') renderAdminOrders();
+      if (tab === 'orders') renderAllOrdersTable();
+      if (tab === 'topup') { populateAdminGameSelect(); renderAdminTopupItems(); }
+      if (tab === 'joki') renderAdminJokiItems();
+      if (tab === 'accounts') renderAdminAccountsTable();
+      if (tab === 'games') renderGames();
+      if (tab === 'payments') renderPayments();
+      if (tab === 'vouchers') renderVouchers();
+      if (tab === 'users') renderUsers();
+      if (tab === 'report') renderOwnerReport();
+      if (tab === 'settings') loadStoreSettingsForm();
+      if (tab === 'logs') renderLogs();
+    }
+
+    function logActivity(action, detail, type = 'info') {
+      ADM.logs.unshift({
+        id: 'LOG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        time: new Date().toISOString(),
+        actor: ADM.currentUser ? ADM.currentUser.name : 'System',
+        action: action,
+        detail: detail,
+        type: type
+      });
+      ADM.logs = ADM.logs.slice(0, 200);
+      saveLS('rexar_activity_log', ADM.logs);
+      const countEl = document.getElementById('admin-log-count');
+      if (countEl) countEl.innerText = ADM.logs.length;
+      if (ADM.currentTab === 'logs') renderLogs();
+    }
+
+    function renderPager(containerId, totalItems, currentPage, onPageFnName) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const totalPages = Math.max(1, Math.ceil(totalItems / ADM.perPage));
+      const start = totalItems === 0 ? 0 : ((currentPage - 1) * ADM.perPage) + 1;
+      const end = Math.min(totalItems, currentPage * ADM.perPage);
+      el.innerHTML = `
+        <span class="text-[11px] text-zinc-500">Menampilkan ${start}–${end} dari ${totalItems} data</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="${onPageFnName}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-adm-inner border border-adm-line ${currentPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-accent-500 text-white'}">Prev</button>
+          <span class="px-2 font-mono text-white">${currentPage} / ${totalPages}</span>
+          <button onclick="${onPageFnName}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-adm-inner border border-adm-line ${currentPage >= totalPages ? 'opacity-40 cursor-not-allowed' : 'hover:border-accent-500 text-white'}">Next</button>
+        </div>
+      `;
+    }
+    function setOrdersPage(p) { ADM.page.orders = Math.max(1, p); renderAllOrdersTable(); }
+    function setTopupPage(p) { ADM.page.topup = Math.max(1, p); renderAdminTopupItems(); }
+    function setJokiPage(p) { ADM.page.joki = Math.max(1, p); renderAdminJokiItems(); }
+    function setAccountsPage(p) { ADM.page.accounts = Math.max(1, p); renderAdminAccountsTable(); }
+
+    function statusPill(status) {
+      const map = {
+        PENDING: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        DIPROSES: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+        SELESAI: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        DITOLAK: 'bg-red-500/15 text-red-400 border-red-500/30'
+      };
+      return `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${map[status] || 'bg-white/5 text-zinc-400 border-white/10'}">${status}</span>`;
+    }
+
+    function updateAdminKPIs() {
+      const pending = ADM.orders.filter(o => o.status === 'PENDING').length;
+      const readyAcc = ADM.accounts.filter(a => a.status === 'READY').length;
+
+      document.getElementById('kpi-orders').innerText = ADM.orders.length;
+      document.getElementById('kpi-pending').innerText = pending;
+      document.getElementById('kpi-accounts').innerText = readyAcc;
+      document.getElementById('kpi-services').innerText = ADM.gamesCatalog.length;
+
+      document.getElementById('admin-pending-badge').innerText = pending;
+      document.getElementById('admin-pending-badge-top').innerText = pending;
+      document.getElementById('admin-all-orders-count').innerText = ADM.orders.length;
+      document.getElementById('admin-game-count').innerText = ADM.gamesCatalog.length;
+      document.getElementById('admin-joki-count').innerText = ADM.jokiItems.length;
+      document.getElementById('admin-acc-count').innerText = ADM.accounts.length;
+      document.getElementById('admin-games-count').innerText = ADM.gamesCatalog.length;
+      document.getElementById('admin-pay-count').innerText = ADM.payments.length;
+      document.getElementById('admin-voucher-count').innerText = ADM.vouchers.filter(v => v.active).length;
+      document.getElementById('admin-user-count').innerText = ADM.users.length;
+      document.getElementById('admin-log-count').innerText = ADM.logs.length;
+
+      const cta = document.getElementById('dash-pending-cta');
+      if (cta) cta.innerText = pending;
+    }
+
+    function renderDashboard() {
+      const pending = ADM.orders.filter(o => o.status === 'PENDING');
+      const done = ADM.orders.filter(o => o.status === 'SELESAI');
+      const revenue = done.reduce((sum, o) => sum + o.total, 0);
+      const sold = ADM.accounts.filter(a => a.status === 'SOLD').length;
+
+      const dateEl = document.getElementById('dash-date');
+      if (dateEl) {
+        dateEl.innerText = new Date().toLocaleDateString('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+      }
+
+      const revEl = document.getElementById('dash-revenue');
+      if (revEl) revEl.innerText = `Rp ${revenue.toLocaleString('id-ID')}`;
+      const profitEl = document.getElementById('dash-profit');
+      if (profitEl) profitEl.innerText = `Rp ${Math.round(revenue * 0.18).toLocaleString('id-ID')}`;
+      const doneEl = document.getElementById('dash-done-count');
+      if (doneEl) doneEl.innerText = `${done.length} transaksi selesai`;
+      const soldEl = document.getElementById('dash-sold');
+      if (soldEl) soldEl.innerText = sold;
+
+      const pendingList = document.getElementById('dash-pending-list');
+      if (pendingList) {
+        pendingList.innerHTML = pending.length === 0
+          ? `<div class="px-4 py-10 text-center text-zinc-500 text-xs">
+               <i class="fa-solid fa-circle-check text-emerald-500 text-lg mb-2 block"></i>
+               Tidak ada antrean verifikasi. Semua bersih!
+             </div>`
+          : pending.slice(0, 4).map(o => `
+              <button onclick="openAuditFromDashboard('${o.id}')" class="w-full px-4 py-3 flex items-center gap-3 hover:bg-white/[0.03] text-left transition-colors">
+                <span class="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center flex-shrink-0">
+                  <i class="fa-solid fa-receipt text-[11px]"></i>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[11px] font-bold text-accent-400 truncate">${o.id}</span>
+                    <span class="font-mono text-[11px] font-bold text-white whitespace-nowrap">Rp ${o.total.toLocaleString('id-ID')}</span>
+                  </span>
+                  <span class="block text-[11px] text-zinc-300 truncate mt-0.5">${o.customer} • ${o.item}</span>
+                  <span class="block text-[10px] text-zinc-500 mt-0.5">${o.payment}</span>
+                </span>
+                <i class="fa-solid fa-chevron-right text-[10px] text-zinc-600 flex-shrink-0"></i>
+              </button>
+            `).join('');
+      }
+
+      const recent = document.getElementById('dash-recent-orders');
+      if (recent) {
+        recent.innerHTML = ADM.orders.length === 0
+          ? '<div class="px-4 py-10 text-center text-zinc-500 text-xs">Belum ada transaksi masuk.</div>'
+          : ADM.orders.slice(0, 5).map(o => `
+              <div class="px-4 py-3 flex items-center gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] font-bold text-accent-400">${o.id}</span>
+                    ${statusPill(o.status)}
+                  </div>
+                  <div class="text-[11px] text-zinc-300 truncate mt-1">${o.customer} — ${o.item}</div>
+                  <div class="text-[10px] text-zinc-500 truncate mt-0.5">${o.target}</div>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <div class="font-mono text-[11px] font-bold text-white">Rp ${o.total.toLocaleString('id-ID')}</div>
+                  <div class="text-[10px] text-zinc-500 mt-0.5">${o.payment}</div>
+                </div>
+              </div>
+            `).join('');
+      }
+    }
+
+    function openAuditFromDashboard(id) {
+      switchAdminSub('verify');
+      selectAudit(id);
+    }
+
+    function updateVerifySummary(list) {
+      const countEl = document.getElementById('verify-count');
+      if (countEl) countEl.textContent = list.length;
+      const totalEl = document.getElementById('verify-total');
+      if (totalEl) totalEl.textContent = `Rp ${list.reduce((sum, o) => sum + o.total, 0).toLocaleString('id-ID')}`;
+      const methodCount = {};
+      list.forEach(o => { methodCount[o.payment] = (methodCount[o.payment] || 0) + 1; });
+      const top = Object.entries(methodCount).sort((a, b) => b[1] - a[1])[0];
+      const topEl = document.getElementById('verify-top-method');
+      if (topEl) topEl.textContent = top ? `${top[0]} (${top[1]})` : '-';
+    }
+
+    function renderAdminOrders() {
+      const tbody = document.getElementById('adm-verif-tbody');
+      if (!tbody) return;
+      const q = (document.getElementById('adm-verif-search').value || '').toLowerCase();
+      const pending = ADM.orders.filter(o =>
+        o.status === 'PENDING' &&
+        (!q || o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q) || o.item.toLowerCase().includes(q))
+      );
+      updateAdminKPIs();
+      updateVerifySummary(pending);
+
+      const totalPages = Math.max(1, Math.ceil(pending.length / ADM.perPage));
+      if (ADM.page.verify > totalPages) ADM.page.verify = totalPages;
+      const startIdx = (ADM.page.verify - 1) * ADM.perPage;
+      const rows = pending.slice(startIdx, startIdx + ADM.perPage);
+
+      tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="7" class="py-10 text-center text-zinc-500"><i class="fa-solid fa-circle-check text-emerald-500 text-lg mb-2 block"></i>Tidak ada antrean pembayaran pending.</td></tr>'
+        : rows.map(o => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400 whitespace-nowrap">${o.id}</td>
+            <td class="py-2.5 px-3 text-white">${o.customer}<div class="text-[10px] text-zinc-500 font-mono">${o.phone}</div></td>
+            <td class="py-2.5 px-3 text-zinc-200 max-w-[240px] truncate" title="${o.item}">${o.item}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400 whitespace-nowrap">Rp ${o.total.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3 text-zinc-400 text-[11px] whitespace-nowrap">${o.payment}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              ${o.proofCode
+                ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">TERSEDIA</span>'
+                : '<span class="text-[10px] font-bold px-2 py-0.5 rounded border bg-red-500/15 text-red-400 border-red-500/30">BELUM ADA</span>'}
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="selectAudit('${o.id}')" class="px-3 py-1 rounded-lg bg-accent-500/10 border border-accent-500/30 hover:bg-accent-500/20 text-accent-400 font-bold text-[11px] transition-colors">
+                <i class="fa-solid fa-magnifying-glass mr-1 text-[10px]"></i>Audit
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+      renderPager('adm-verify-pager', pending.length, ADM.page.verify, 'setVerifyPage');
+    }
+
+    function setVerifyPage(p) {
+      ADM.page.verify = Math.max(1, p);
+      renderAdminOrders();
+    }
+
+    function selectAudit(id) {
+      const o = ADM.orders.find(x => x.id === id);
+      if (!o) return;
+      ADM.selectedAudit = o;
+      updateAuditView(o);
+      document.getElementById('modal-audit').classList.remove('hidden');
+    }
+
+    function closeAuditModal() {
+      document.getElementById('modal-audit').classList.add('hidden');
+      ADM.selectedAudit = null;
+    }
+
+    function updateAuditView(o) {
+      document.getElementById('audit-code').textContent = o.id;
+      document.getElementById('audit-status').textContent = o.status;
+      document.getElementById('audit-cust').textContent = `${o.customer} (${o.phone})`;
+      document.getElementById('audit-item').textContent = o.item;
+      document.getElementById('audit-dest').textContent = o.target;
+      document.getElementById('audit-pay').textContent = o.payment;
+      document.getElementById('audit-proof-code').textContent = o.proofCode || 'MENUNGGU_BUKTI_PELANGGAN';
+      document.getElementById('audit-amount-check').textContent = `Rp ${o.total.toLocaleString('id-ID')} Cocok 100%`;
+    }
+
+    function adminApproveOrder() {
+      if (!ADM.selectedAudit) return;
+      const audit = ADM.selectedAudit;
+      audit.status = 'SELESAI';
+      saveLS('rexar_orders', ADM.orders);
+      logActivity('Setujui Pembayaran', `${audit.id} • Rp ${audit.total.toLocaleString('id-ID')}`, 'success');
+      showToast(`Transaksi ${audit.id} DISETUJUI!`, 'success');
+      closeAuditModal();
+      renderAdminAll();
+    }
+
+    function adminRejectOrder() {
+      if (!ADM.selectedAudit) return;
+      const audit = ADM.selectedAudit;
+      audit.status = 'DITOLAK';
+      saveLS('rexar_orders', ADM.orders);
+      logActivity('Tolak Pembayaran', `${audit.id} • Rp ${audit.total.toLocaleString('id-ID')}`, 'error');
+      showToast(`Transaksi ${audit.id} DITOLAK!`, 'error');
+      closeAuditModal();
+      renderAdminAll();
+    }
+
+    function renderAllOrdersTable() {
+      const tbody = document.getElementById('adm-all-orders-tbody');
+      const filter = document.getElementById('adm-order-filter').value;
+      const cat = document.getElementById('adm-order-cat').value;
+      const q = (document.getElementById('adm-order-search').value || '').toLowerCase();
+
+      const filtered = ADM.orders.filter(o => {
+        if (filter !== 'all' && o.status !== filter) return false;
+        if (cat === 'joki' && !o.id.includes('JOKI')) return false;
+        if (cat === 'akun' && !o.id.includes('ACC')) return false;
+        if (cat === 'topup' && (o.id.includes('JOKI') || o.id.includes('ACC'))) return false;
+        if (q && !o.id.toLowerCase().includes(q) && !o.customer.toLowerCase().includes(q) && !o.item.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ADM.perPage));
+      if (ADM.page.orders > totalPages) ADM.page.orders = totalPages;
+      const startIdx = (ADM.page.orders - 1) * ADM.perPage;
+      const rows = filtered.slice(startIdx, startIdx + ADM.perPage);
+
+      tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="6" class="py-10 text-center text-zinc-500">Tidak ada pesanan yang cocok.</td></tr>'
+        : rows.map(o => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400">${o.id}</td>
+            <td class="py-2.5 px-3 text-white">${o.customer}<div class="text-[10px] text-zinc-500">${o.phone}</div></td>
+            <td class="py-2.5 px-3 font-medium text-zinc-200">${o.item}</td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-zinc-400 max-w-xs truncate">${o.target}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400">Rp ${o.total.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3">
+              <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-adm-inner border border-adm-line rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-accent-500">
+                <option value="PENDING" ${o.status==='PENDING'?'selected':''}>PENDING</option>
+                <option value="DIPROSES" ${o.status==='DIPROSES'?'selected':''}>DIPROSES</option>
+                <option value="SELESAI" ${o.status==='SELESAI'?'selected':''}>SELESAI</option>
+                <option value="DITOLAK" ${o.status==='DITOLAK'?'selected':''}>DITOLAK</option>
+              </select>
+            </td>
+          </tr>
+        `).join('');
+      renderPager('adm-orders-pager', filtered.length, ADM.page.orders, 'setOrdersPage');
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const o = ADM.orders.find(x => x.id === orderId);
+      if (o) {
+        o.status = newStatus;
+        saveLS('rexar_orders', ADM.orders);
+        logActivity('Ubah Status Pesanan', `${orderId} → ${newStatus}`);
+        showToast(`Status pesanan ${orderId} diubah menjadi ${newStatus}`, 'info');
+        renderAdminAll();
+      }
+    }
+
+    function populateAdminGameSelect() {
+      const sel = document.getElementById('adm-game-select');
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = ADM.gamesCatalog.map(g => `<option value="${g.id}">${g.name} (${g.code})</option>`).join('');
+      if (ADM.gamesCatalog.some(g => g.id === current)) sel.value = current;
+    }
+
+    function renderAdminTopupItems() {
+      const sel = document.getElementById('adm-game-select');
+      const tbody = document.getElementById('adm-topup-tbody');
+      const game = ADM.gamesCatalog.find(g => g.id === sel.value) || ADM.gamesCatalog[0];
+      const q = (document.getElementById('adm-tu-search').value || '').toLowerCase();
+      const filtered = game.items.map((item, idx) => ({ ...item, idx })).filter(x => !q || x.name.toLowerCase().includes(q));
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ADM.perPage));
+      if (ADM.page.topup > totalPages) ADM.page.topup = totalPages;
+      const startIdx = (ADM.page.topup - 1) * ADM.perPage;
+      const rows = filtered.slice(startIdx, startIdx + ADM.perPage);
+
+      tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="4" class="py-10 text-center text-zinc-500">Item tidak ditemukan.</td></tr>'
+        : rows.map(item => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3 font-bold text-white">${item.name}</td>
+            <td class="py-2.5 px-3 text-zinc-400 uppercase text-[10px]">${item.type}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400">Rp ${item.price.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="editTopupItemPrice('${game.id}', ${item.idx})" class="px-2.5 py-1 rounded bg-adm-inner border border-adm-line hover:border-accent-500 text-zinc-300 text-[11px] transition-colors">Ubah Harga</button>
+            </td>
+          </tr>
+        `).join('');
+      renderPager('adm-topup-pager', filtered.length, ADM.page.topup, 'setTopupPage');
+    }
+
+    function editTopupItemPrice(gameId, idx) {
+      const game = ADM.gamesCatalog.find(g => g.id === gameId);
+      if (!game) return;
+      const val = prompt(`Ubah harga untuk ${game.items[idx].name}:`, game.items[idx].price);
+      if (val && !isNaN(parseInt(val))) {
+        const oldPrice = game.items[idx].price;
+        game.items[idx].price = parseInt(val);
+        saveLS('rexar_games_catalog', ADM.gamesCatalog);
+        renderAdminTopupItems();
+        logActivity('Ubah Harga Top Up', `${game.name} — ${game.items[idx].name}: Rp ${oldPrice.toLocaleString('id-ID')} → Rp ${game.items[idx].price.toLocaleString('id-ID')}`);
+        showToast(`Harga ${game.items[idx].name} diperbarui!`, 'success');
+      }
+    }
+
+    function adminAddTopupItem() {
+      const sel = document.getElementById('adm-game-select');
+      const name = document.getElementById('adm-new-tu-name').value.trim();
+      const price = parseInt(document.getElementById('adm-new-tu-price').value);
+      if (!name || !price) { showToast('Isi nama item dan harga!', 'error'); return; }
+      const game = ADM.gamesCatalog.find(g => g.id === sel.value);
+      if (game) {
+        game.items.push({ name: name, price: price, type: 'all', badge: 'Baru' });
+        saveLS('rexar_games_catalog', ADM.gamesCatalog);
+        document.getElementById('adm-new-tu-name').value = '';
+        document.getElementById('adm-new-tu-price').value = '';
+        renderAdminTopupItems();
+        logActivity('Tambah Item Top Up', `${name} • Rp ${price.toLocaleString('id-ID')} (${game.name})`, 'success');
+        showToast(`${name} ditambahkan ke ${game.name}!`, 'success');
+      }
+    }
+
+    function renderAdminJokiItems() {
+      const tbody = document.getElementById('adm-joki-tbody');
+      const q = (document.getElementById('adm-jk-search').value || '').toLowerCase();
+      const filtered = ADM.jokiItems.map((item, idx) => ({ ...item, idx })).filter(x => !q || x.name.toLowerCase().includes(q));
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ADM.perPage));
+      if (ADM.page.joki > totalPages) ADM.page.joki = totalPages;
+      const startIdx = (ADM.page.joki - 1) * ADM.perPage;
+      const rows = filtered.slice(startIdx, startIdx + ADM.perPage);
+
+      tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="4" class="py-10 text-center text-zinc-500">Paket tidak ditemukan.</td></tr>'
+        : rows.map(item => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3 font-bold text-white">${item.name}</td>
+            <td class="py-2.5 px-3 text-zinc-400 text-[11px]">${item.type === 'eceran' ? 'Per Bintang' : 'Paket'}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400">Rp ${item.price.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="editJokiItemPrice(${item.idx})" class="px-2.5 py-1 rounded bg-adm-inner border border-adm-line hover:border-accent-500 text-zinc-300 text-[11px] transition-colors">Ubah Tarif</button>
+            </td>
+          </tr>
+        `).join('');
+      renderPager('adm-joki-pager', filtered.length, ADM.page.joki, 'setJokiPage');
+    }
+
+    function editJokiItemPrice(idx) {
+      const item = ADM.jokiItems[idx];
+      const val = prompt(`Ubah tarif untuk ${item.name}:`, item.price);
+      if (val && !isNaN(parseInt(val))) {
+        const oldPrice = item.price;
+        item.price = parseInt(val);
+        saveLS('rexar_joki_items', ADM.jokiItems);
+        renderAdminJokiItems();
+        logActivity('Ubah Tarif Joki', `${item.name}: Rp ${oldPrice.toLocaleString('id-ID')} → Rp ${item.price.toLocaleString('id-ID')}`);
+        showToast(`Tarif ${item.name} diperbarui!`, 'success');
+      }
+    }
+
+    function adminAddJokiItem() {
+      const name = document.getElementById('adm-new-jk-name').value.trim();
+      const price = parseInt(document.getElementById('adm-new-jk-price').value);
+      if (!name || !price) { showToast('Isi nama paket joki dan tarif!', 'error'); return; }
+      ADM.jokiItems.push({ name: name, price: price, type: 'paket', badge: 'Baru' });
+      saveLS('rexar_joki_items', ADM.jokiItems);
+      document.getElementById('adm-new-jk-name').value = '';
+      document.getElementById('adm-new-jk-price').value = '';
+      renderAdminJokiItems();
+      updateAdminKPIs();
+      logActivity('Tambah Paket Joki', `${name} • Rp ${price.toLocaleString('id-ID')}`, 'success');
+      showToast(`Paket Joki "${name}" ditambahkan!`, 'success');
+    }
+
+    function renderAdminAccountsTable() {
+      const tbody = document.getElementById('adm-accounts-tbody');
+      const q = (document.getElementById('adm-acc-search').value || '').toLowerCase();
+      const st = document.getElementById('adm-acc-status-filter').value;
+      const filtered = ADM.accounts.filter(a => {
+        if (st !== 'all' && a.status !== st) return false;
+        if (q && !a.id.toLowerCase().includes(q) && !a.title.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ADM.perPage));
+      if (ADM.page.accounts > totalPages) ADM.page.accounts = totalPages;
+      const startIdx = (ADM.page.accounts - 1) * ADM.perPage;
+      const rows = filtered.slice(startIdx, startIdx + ADM.perPage);
+
+      tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="7" class="py-10 text-center text-zinc-500">Akun tidak ditemukan.</td></tr>'
+        : rows.map(a => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400">${a.id}</td>
+            <td class="py-2.5 px-3 text-white">${a.game}</td>
+            <td class="py-2.5 px-3 text-zinc-200 max-w-[200px] truncate">${a.title}</td>
+            <td class="py-2.5 px-3 text-zinc-400 text-[11px]">${a.hero}H / ${a.skin}S • ${a.tier}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400">Rp ${a.price.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${a.status==='READY' ? 'bg-emerald-600 text-white' : 'bg-zinc-700 text-zinc-300'}">${a.status}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right space-x-2 whitespace-nowrap">
+              <button onclick="toggleAccountStatusAdmin('${a.id}')" class="text-[11px] text-accent-400 hover:underline">${a.status==='READY' ? 'Sold' : 'Ready'}</button>
+              <button onclick="deleteAccountAdmin('${a.id}')" class="text-[11px] text-red-400 hover:underline">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+      renderPager('adm-accounts-pager', filtered.length, ADM.page.accounts, 'setAccountsPage');
+    }
+
+    function toggleAccountStatusAdmin(id) {
+      const acc = ADM.accounts.find(x => x.id === id);
+      if (acc) {
+        acc.status = acc.status === 'READY' ? 'SOLD' : 'READY';
+        saveLS('rexar_accounts', ADM.accounts);
+        renderAdminAccountsTable();
+        updateAdminKPIs();
+        logActivity('Ubah Status Akun', `${id} → ${acc.status}`);
+        showToast(`Status akun ${id} diubah ke ${acc.status}`, 'info');
+      }
+    }
+
+    function deleteAccountAdmin(id) {
+      if (!confirm(`Hapus akun ${id} dari katalog marketplace?`)) return;
+      ADM.accounts = ADM.accounts.filter(x => x.id !== id);
+      saveLS('rexar_accounts', ADM.accounts);
+      renderAdminAccountsTable();
+      updateAdminKPIs();
+      logActivity('Hapus Akun', `${id} dihapus dari katalog`, 'error');
+      showToast(`Akun ${id} dihapus dari katalog`, 'info');
+    }
+
+    function openModalAddAccount() {
+      document.getElementById('modal-add-account').classList.remove('hidden');
+    }
+    function closeModalAddAccount() {
+      document.getElementById('modal-add-account').classList.add('hidden');
+    }
+
+    function saveNewAccountFromModal(e) {
+      e.preventDefault();
+      const gameCode = document.getElementById('add-acc-game').value;
+      const gameNames = { MLBB: 'Mobile Legends', FF: 'Free Fire', PUBG: 'PUBG Mobile' };
+      const tier = document.getElementById('add-acc-tier').value;
+      const title = document.getElementById('add-acc-title').value.trim();
+      const hero = parseInt(document.getElementById('add-acc-hero').value) || 100;
+      const skin = parseInt(document.getElementById('add-acc-skin').value) || 200;
+      const wr = document.getElementById('add-acc-wr').value.trim() || '65%';
+      const bind = document.getElementById('add-acc-bind').value;
+      const price = parseInt(document.getElementById('add-acc-price').value) || 500000;
+
+      const newCode = `#RX-${Math.floor(2100 + Math.random() * 800)}`;
+      ADM.accounts.unshift({
+        id: newCode, game: gameNames[gameCode] || 'Mobile Legends', gameCode: gameCode,
+        title: title, hero: hero, skin: skin, wr: wr, tier: tier, tierFull: tier,
+        bind: bind, price: price, status: 'READY'
+      });
+      saveLS('rexar_accounts', ADM.accounts);
+      closeModalAddAccount();
+      renderAdminAccountsTable();
+      updateAdminKPIs();
+      logActivity('Tambah Akun Marketplace', `${newCode} • ${title} • Rp ${price.toLocaleString('id-ID')}`, 'success');
+      showToast(`Akun ${newCode} berhasil diposting ke Marketplace!`, 'success');
+    }
+
+    // ================= MANAJEMEN GAME =================
+    function renderGames() {
+      const tbody = document.getElementById('adm-games-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = ADM.gamesCatalog.length === 0
+        ? '<tr><td colspan="6" class="py-10 text-center text-zinc-500">Belum ada game pada katalog.</td></tr>'
+        : ADM.gamesCatalog.map(g => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3"><span class="font-mono font-bold text-accent-400">${g.code}</span></td>
+            <td class="py-2.5 px-3 font-bold text-white"><i class="fa-solid ${g.icon || 'fa-gamepad'} text-zinc-500 mr-2"></i>${g.name}</td>
+            <td class="py-2.5 px-3 text-zinc-400">${g.publisher || '-'}</td>
+            <td class="py-2.5 px-3 text-zinc-400 uppercase text-[10px]">${g.category || '-'}</td>
+            <td class="py-2.5 px-3 font-mono text-zinc-300">${g.items ? g.items.length : 0} item</td>
+            <td class="py-2.5 px-3 text-right space-x-2 whitespace-nowrap">
+              <button onclick="openGameModal('${g.id}')" class="text-[11px] text-accent-400 hover:underline">Ubah</button>
+              <button onclick="deleteGame('${g.id}')" class="text-[11px] text-red-400 hover:underline">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+    }
+
+    function openGameModal(id) {
+      const g = id ? ADM.gamesCatalog.find(x => x.id === id) : null;
+      document.getElementById('modal-game-title').innerText = g ? 'Ubah Game' : 'Tambah Game';
+      document.getElementById('game-edit-id').value = g ? g.id : '';
+      document.getElementById('game-code').value = g ? g.code : '';
+      document.getElementById('game-name').value = g ? g.name : '';
+      document.getElementById('game-publisher').value = g ? (g.publisher || '') : '';
+      document.getElementById('game-category').value = g ? (g.category || 'moba') : 'moba';
+      document.getElementById('game-icon').value = g ? (g.icon || 'fa-gamepad') : 'fa-gamepad';
+      document.getElementById('modal-game').classList.remove('hidden');
+    }
+
+    function closeGameModal() {
+      document.getElementById('modal-game').classList.add('hidden');
+    }
+
+    function saveGameFromModal(e) {
+      e.preventDefault();
+      const editId = document.getElementById('game-edit-id').value;
+      const code = document.getElementById('game-code').value.trim().toUpperCase();
+      const name = document.getElementById('game-name').value.trim();
+      const publisher = document.getElementById('game-publisher').value.trim() || '-';
+      const category = document.getElementById('game-category').value;
+      const icon = document.getElementById('game-icon').value;
+      if (!code || !name) { showToast('Kode dan nama game wajib diisi!', 'error'); return; }
+
+      if (editId) {
+        const g = ADM.gamesCatalog.find(x => x.id === editId);
+        if (!g) return;
+        g.code = code;
+        g.name = name;
+        g.publisher = publisher;
+        g.category = category;
+        g.icon = icon;
+        logActivity('Ubah Game', `${name} (${code})`);
+        showToast(`Game ${name} berhasil diperbarui.`, 'success');
+      } else {
+        if (ADM.gamesCatalog.some(x => x.code.toLowerCase() === code.toLowerCase())) {
+          showToast(`Kode game ${code} sudah dipakai!`, 'error');
+          return;
+        }
+        ADM.gamesCatalog.push({
+          id: code.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-4),
+          code: code, name: name, publisher: publisher, category: category, icon: icon, badge: 'Baru',
+          hasZone: false, uidLabel: 'User ID', zoneLabel: '', uidPlaceholder: '12345678', zonePlaceholder: '',
+          desc: `Top up ${name} resmi dan cepat 24 jam.`,
+          guide: 'Masukkan ID akun game Anda dengan benar.',
+          items: []
+        });
+        logActivity('Tambah Game', `${name} (${code})`, 'success');
+        showToast(`Game ${name} ditambahkan ke katalog!`, 'success');
+      }
+
+      saveLS('rexar_games_catalog', ADM.gamesCatalog);
+      closeGameModal();
+      renderGames();
+      populateAdminGameSelect();
+      updateAdminKPIs();
+    }
+
+    function deleteGame(id) {
+      const g = ADM.gamesCatalog.find(x => x.id === id);
+      if (!g) return;
+      if (!confirm(`Hapus game ${g.name} beserta seluruh item top up-nya?`)) return;
+      ADM.gamesCatalog = ADM.gamesCatalog.filter(x => x.id !== id);
+      saveLS('rexar_games_catalog', ADM.gamesCatalog);
+      renderGames();
+      populateAdminGameSelect();
+      updateAdminKPIs();
+      logActivity('Hapus Game', `${g.name} (${g.code})`, 'error');
+      showToast(`Game ${g.name} dihapus dari katalog.`, 'info');
+    }
+
+    // ================= METODE PEMBAYARAN =================
+    function paymentTypeLabel(type) {
+      return type === 'qris' ? 'QRIS' : (type === 'ewallet' ? 'E-Wallet' : 'Transfer Bank');
+    }
+
+    function renderPayments() {
+      const tbody = document.getElementById('adm-payments-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = ADM.payments.length === 0
+        ? '<tr><td colspan="6" class="py-10 text-center text-zinc-500">Belum ada metode pembayaran.</td></tr>'
+        : ADM.payments.map(p => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3 font-bold text-white">${p.name}</td>
+            <td class="py-2.5 px-3 text-zinc-400 text-[11px]">${paymentTypeLabel(p.type)}</td>
+            <td class="py-2.5 px-3 font-mono text-zinc-300">${p.fee ? 'Rp ' + p.fee.toLocaleString('id-ID') : 'Gratis'}</td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-zinc-400 max-w-[220px] truncate">${p.account || '-'}</td>
+            <td class="py-2.5 px-3">
+              <button onclick="togglePaymentActive('${p.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded border ${p.active ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-zinc-700/40 text-zinc-400 border-zinc-600'}">${p.active ? 'AKTIF' : 'NONAKTIF'}</button>
+            </td>
+            <td class="py-2.5 px-3 text-right space-x-2 whitespace-nowrap">
+              <button onclick="openPaymentModal('${p.id}')" class="text-[11px] text-accent-400 hover:underline">Ubah</button>
+              <button onclick="deletePayment('${p.id}')" class="text-[11px] text-red-400 hover:underline">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+    }
+
+    function openPaymentModal(id) {
+      const p = id ? ADM.payments.find(x => x.id === id) : null;
+      document.getElementById('modal-payment-title').innerText = p ? 'Ubah Metode Pembayaran' : 'Tambah Metode Pembayaran';
+      document.getElementById('pay-edit-id').value = p ? p.id : '';
+      document.getElementById('pay-name').value = p ? p.name : '';
+      document.getElementById('pay-type').value = p ? p.type : 'ewallet';
+      document.getElementById('pay-fee').value = p ? p.fee : 0;
+      document.getElementById('pay-account').value = p ? (p.account || '') : '';
+      document.getElementById('pay-active').checked = p ? !!p.active : true;
+      document.getElementById('modal-payment').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('modal-payment').classList.add('hidden');
+    }
+
+    function savePaymentFromModal(e) {
+      e.preventDefault();
+      const editId = document.getElementById('pay-edit-id').value;
+      const name = document.getElementById('pay-name').value.trim();
+      const type = document.getElementById('pay-type').value;
+      const fee = parseInt(document.getElementById('pay-fee').value) || 0;
+      const account = document.getElementById('pay-account').value.trim();
+      const active = document.getElementById('pay-active').checked;
+      if (!name) { showToast('Nama metode wajib diisi!', 'error'); return; }
+
+      if (editId) {
+        const p = ADM.payments.find(x => x.id === editId);
+        if (!p) return;
+        p.name = name; p.type = type; p.fee = fee; p.account = account; p.active = active;
+        logActivity('Ubah Metode Pembayaran', `${name} (${paymentTypeLabel(type)})`);
+        showToast(`Metode ${name} berhasil diperbarui.`, 'success');
+      } else {
+        ADM.payments.push({ id: 'pay-' + Date.now(), name: name, type: type, fee: fee, account: account, active: active });
+        logActivity('Tambah Metode Pembayaran', `${name} (${paymentTypeLabel(type)})`, 'success');
+        showToast(`Metode ${name} ditambahkan.`, 'success');
+      }
+
+      saveLS('rexar_payment_methods', ADM.payments);
+      closePaymentModal();
+      renderPayments();
+      updateAdminKPIs();
+    }
+
+    function togglePaymentActive(id) {
+      const p = ADM.payments.find(x => x.id === id);
+      if (!p) return;
+      p.active = !p.active;
+      saveLS('rexar_payment_methods', ADM.payments);
+      renderPayments();
+      logActivity('Ubah Status Pembayaran', `${p.name} → ${p.active ? 'AKTIF' : 'NONAKTIF'}`);
+      showToast(`Metode ${p.name} ${p.active ? 'diaktifkan' : 'dinonaktifkan'}.`, 'info');
+    }
+
+    function deletePayment(id) {
+      const p = ADM.payments.find(x => x.id === id);
+      if (!p) return;
+      if (!confirm(`Hapus metode pembayaran ${p.name}?`)) return;
+      ADM.payments = ADM.payments.filter(x => x.id !== id);
+      saveLS('rexar_payment_methods', ADM.payments);
+      renderPayments();
+      updateAdminKPIs();
+      logActivity('Hapus Metode Pembayaran', p.name, 'error');
+      showToast(`Metode ${p.name} dihapus.`, 'info');
+    }
+
+    // ================= VOUCHER & PROMO =================
+    function renderVouchers() {
+      const tbody = document.getElementById('adm-vouchers-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = ADM.vouchers.length === 0
+        ? '<tr><td colspan="7" class="py-10 text-center text-zinc-500">Belum ada voucher aktif.</td></tr>'
+        : ADM.vouchers.map(v => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3"><span class="font-mono font-bold text-accent-400">${v.code}</span></td>
+            <td class="py-2.5 px-3 text-zinc-400 text-[11px]">${v.type === 'percent' ? 'Persen' : 'Nominal'}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-white">${v.type === 'percent' ? v.value + '%' : 'Rp ' + v.value.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3 font-mono text-zinc-400">${v.min ? 'Rp ' + v.min.toLocaleString('id-ID') : '-'}</td>
+            <td class="py-2.5 px-3 font-mono text-zinc-400">${v.used || 0}x</td>
+            <td class="py-2.5 px-3">
+              <button onclick="toggleVoucherActive('${v.code}')" class="text-[10px] font-bold px-2 py-0.5 rounded border ${v.active ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-zinc-700/40 text-zinc-400 border-zinc-600'}">${v.active ? 'AKTIF' : 'NONAKTIF'}</button>
+            </td>
+            <td class="py-2.5 px-3 text-right space-x-2 whitespace-nowrap">
+              <button onclick="openVoucherModal('${v.code}')" class="text-[11px] text-accent-400 hover:underline">Ubah</button>
+              <button onclick="deleteVoucher('${v.code}')" class="text-[11px] text-red-400 hover:underline">Hapus</button>
+            </td>
+          </tr>
+        `).join('');
+    }
+
+    function openVoucherModal(code) {
+      const v = code ? ADM.vouchers.find(x => x.code === code) : null;
+      document.getElementById('modal-voucher-title').innerText = v ? 'Ubah Voucher' : 'Buat Voucher';
+      document.getElementById('voucher-edit-code').value = v ? v.code : '';
+      const codeInput = document.getElementById('voucher-code');
+      codeInput.value = v ? v.code : '';
+      codeInput.readOnly = !!v;
+      codeInput.classList.toggle('opacity-60', !!v);
+      document.getElementById('voucher-type').value = v ? v.type : 'percent';
+      document.getElementById('voucher-value').value = v ? v.value : 10;
+      document.getElementById('voucher-min').value = v ? v.min : 0;
+      document.getElementById('voucher-active').checked = v ? !!v.active : true;
+      document.getElementById('modal-voucher').classList.remove('hidden');
+    }
+
+    function closeVoucherModal() {
+      document.getElementById('modal-voucher').classList.add('hidden');
+    }
+
+    function saveVoucherFromModal(e) {
+      e.preventDefault();
+      const editCode = document.getElementById('voucher-edit-code').value;
+      const code = document.getElementById('voucher-code').value.trim().toUpperCase();
+      const type = document.getElementById('voucher-type').value;
+      const value = parseInt(document.getElementById('voucher-value').value) || 0;
+      const min = parseInt(document.getElementById('voucher-min').value) || 0;
+      const active = document.getElementById('voucher-active').checked;
+      if (!code || value <= 0) { showToast('Kode dan nilai voucher wajib valid!', 'error'); return; }
+
+      if (editCode) {
+        const v = ADM.vouchers.find(x => x.code === editCode);
+        if (!v) return;
+        v.type = type; v.value = value; v.min = min; v.active = active;
+        logActivity('Ubah Voucher', `${v.code} • ${type === 'percent' ? value + '%' : 'Rp ' + value.toLocaleString('id-ID')}`);
+        showToast(`Voucher ${v.code} diperbarui.`, 'success');
+      } else {
+        if (ADM.vouchers.some(x => x.code === code)) { showToast(`Kode voucher ${code} sudah ada!`, 'error'); return; }
+        ADM.vouchers.push({ code: code, type: type, value: value, min: min, active: active, used: 0 });
+        logActivity('Buat Voucher', `${code} • ${type === 'percent' ? value + '%' : 'Rp ' + value.toLocaleString('id-ID')}`, 'success');
+        showToast(`Voucher ${code} berhasil dibuat.`, 'success');
+      }
+
+      saveLS('rexar_vouchers', ADM.vouchers);
+      closeVoucherModal();
+      renderVouchers();
+      updateAdminKPIs();
+    }
+
+    function toggleVoucherActive(code) {
+      const v = ADM.vouchers.find(x => x.code === code);
+      if (!v) return;
+      v.active = !v.active;
+      saveLS('rexar_vouchers', ADM.vouchers);
+      renderVouchers();
+      updateAdminKPIs();
+      logActivity('Ubah Status Voucher', `${v.code} → ${v.active ? 'AKTIF' : 'NONAKTIF'}`);
+      showToast(`Voucher ${v.code} ${v.active ? 'diaktifkan' : 'dinonaktifkan'}.`, 'info');
+    }
+
+    function deleteVoucher(code) {
+      const v = ADM.vouchers.find(x => x.code === code);
+      if (!v) return;
+      if (!confirm(`Hapus voucher ${code}?`)) return;
+      ADM.vouchers = ADM.vouchers.filter(x => x.code !== code);
+      saveLS('rexar_vouchers', ADM.vouchers);
+      renderVouchers();
+      updateAdminKPIs();
+      logActivity('Hapus Voucher', code, 'error');
+      showToast(`Voucher ${code} dihapus.`, 'info');
+    }
+
+    // ================= MANAJEMEN PENGGUNA =================
+    function roleBadge(role) {
+      if (role === 'OWNER') return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+      if (role === 'ADMIN') return 'bg-accent-500/15 text-accent-400 border-accent-500/30';
+      return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById('adm-users-tbody');
+      if (!tbody) return;
+      const q = ((document.getElementById('adm-user-search') || {}).value || '').toLowerCase();
+      const list = ADM.users.filter(u => !q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q));
+      tbody.innerHTML = list.length === 0
+        ? '<tr><td colspan="5" class="py-10 text-center text-zinc-500">Pengguna tidak ditemukan.</td></tr>'
+        : list.map(u => {
+          const isSelf = ADM.currentUser && ADM.currentUser.username === u.username;
+          return `
+            <tr class="hover:bg-white/[0.03] transition-colors">
+              <td class="py-2.5 px-3 font-bold text-white">${u.name}${isSelf ? '<span class="ml-1.5 text-[9px] text-accent-400 font-semibold">(Anda)</span>' : ''}</td>
+              <td class="py-2.5 px-3 font-mono text-zinc-400">${u.username}</td>
+              <td class="py-2.5 px-3">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${roleBadge(u.role)}">${u.role}</span>
+              </td>
+              <td class="py-2.5 px-3 text-zinc-500 text-[11px]">${u.provider || 'Lokal'}</td>
+              <td class="py-2.5 px-3 text-right space-x-2 whitespace-nowrap">
+                <select onchange="updateUserRole('${u.username}', this.value)" class="bg-adm-inner border border-adm-line rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-accent-500">
+                  <option value="MEMBER" ${u.role === 'MEMBER' ? 'selected' : ''}>Member</option>
+                  <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>Admin</option>
+                  <option value="OWNER" ${u.role === 'OWNER' ? 'selected' : ''}>Owner</option>
+                </select>
+                <button onclick="openUserModal('${u.username}')" class="text-[11px] text-accent-400 hover:underline">Ubah</button>
+                <button onclick="deleteUser('${u.username}')" class="text-[11px] text-red-400 hover:underline" ${isSelf ? 'disabled title="Tidak bisa menghapus akun sendiri"' : ''}>Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function openUserModal(username) {
+      const u = username ? ADM.users.find(x => x.username === username) : null;
+      document.getElementById('modal-user-title').innerText = u ? 'Ubah Pengguna' : 'Tambah Pengguna';
+      document.getElementById('user-edit-username').value = u ? u.username : '';
+      document.getElementById('user-name').value = u ? u.name : '';
+      const unameInput = document.getElementById('user-username');
+      unameInput.value = u ? u.username : '';
+      unameInput.readOnly = !!u;
+      unameInput.classList.toggle('opacity-60', !!u);
+      document.getElementById('user-role').value = u ? u.role : 'MEMBER';
+      document.getElementById('user-password').value = '';
+      document.getElementById('modal-user').classList.remove('hidden');
+    }
+
+    function closeUserModal() {
+      document.getElementById('modal-user').classList.add('hidden');
+    }
+
+    function saveUserFromModal(e) {
+      e.preventDefault();
+      const editUsername = document.getElementById('user-edit-username').value;
+      const name = document.getElementById('user-name').value.trim();
+      const username = document.getElementById('user-username').value.trim().toLowerCase();
+      const role = document.getElementById('user-role').value;
+      const password = document.getElementById('user-password').value;
+      if (!name || !username) { showToast('Nama dan username wajib diisi!', 'error'); return; }
+
+      if (editUsername) {
+        const u = ADM.users.find(x => x.username === editUsername);
+        if (!u) return;
+        u.name = name;
+        u.role = role;
+        if (password) u.pass = password;
+        logActivity('Ubah Pengguna', `${name} (${username}) • ${role}`);
+        showToast(`Pengguna ${name} diperbarui.`, 'success');
+      } else {
+        if (ADM.users.some(x => x.username.toLowerCase() === username)) {
+          showToast(`Username ${username} sudah dipakai!`, 'error');
+          return;
+        }
+        if (!password) { showToast('Password wajib diisi untuk pengguna baru!', 'error'); return; }
+        ADM.users.push({ username: username, pass: password, name: name, role: role });
+        logActivity('Tambah Pengguna', `${name} (${username}) • ${role}`, 'success');
+        showToast(`Pengguna ${name} ditambahkan.`, 'success');
+      }
+
+      saveLS('rexar_users', ADM.users);
+      closeUserModal();
+      renderUsers();
+      updateAdminKPIs();
+    }
+
+    function updateUserRole(username, role) {
+      if (ADM.currentUser && ADM.currentUser.username === username) {
+        showToast('Tidak dapat mengubah role akun yang sedang aktif.', 'error');
+        renderUsers();
+        return;
+      }
+      const u = ADM.users.find(x => x.username === username);
+      if (!u) return;
+      const oldRole = u.role;
+      u.role = role;
+      saveLS('rexar_users', ADM.users);
+      renderUsers();
+      logActivity('Ubah Role Pengguna', `${u.name} (${username}): ${oldRole} → ${role}`);
+      showToast(`Role ${u.name} diubah ke ${role}.`, 'info');
+    }
+
+    function deleteUser(username) {
+      if (ADM.currentUser && ADM.currentUser.username === username) {
+        showToast('Tidak dapat menghapus akun yang sedang aktif.', 'error');
+        return;
+      }
+      const u = ADM.users.find(x => x.username === username);
+      if (!u) return;
+      if (!confirm(`Hapus pengguna ${u.name} (${username})?`)) return;
+      ADM.users = ADM.users.filter(x => x.username !== username);
+      saveLS('rexar_users', ADM.users);
+      renderUsers();
+      updateAdminKPIs();
+      logActivity('Hapus Pengguna', `${u.name} (${username})`, 'error');
+      showToast(`Pengguna ${u.name} dihapus.`, 'info');
+    }
+
+    // ================= PENGATURAN TOKO =================
+    function loadStoreSettingsForm() {
+      const s = ADM.settings || DEFAULT_STORE_SETTINGS;
+      const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || '';
+      };
+      set('set-store-name', s.name);
+      set('set-store-tagline', s.tagline);
+      set('set-store-wa', s.whatsapp);
+      set('set-store-email', s.email);
+      set('set-store-address', s.address);
+      set('set-store-hours', s.hours);
+      set('set-store-announcement', s.announcement);
+      const maintenance = document.getElementById('set-store-maintenance');
+      if (maintenance) maintenance.checked = !!s.maintenance;
+    }
+
+    function saveStoreSettings(e) {
+      e.preventDefault();
+      ADM.settings = {
+        name: document.getElementById('set-store-name').value.trim() || 'REXAR STORE',
+        tagline: document.getElementById('set-store-tagline').value.trim(),
+        whatsapp: document.getElementById('set-store-wa').value.trim(),
+        email: document.getElementById('set-store-email').value.trim(),
+        address: document.getElementById('set-store-address').value.trim(),
+        hours: document.getElementById('set-store-hours').value.trim(),
+        announcement: document.getElementById('set-store-announcement').value.trim(),
+        maintenance: document.getElementById('set-store-maintenance').checked
+      };
+      saveLS('rexar_store_settings', ADM.settings);
+      logActivity('Simpan Pengaturan Toko', `${ADM.settings.name} • Maintenance: ${ADM.settings.maintenance ? 'ON' : 'OFF'}`, 'success');
+      showToast('Pengaturan toko berhasil disimpan.', 'success');
+    }
+
+    // ================= LOG AKTIVITAS =================
+    function renderLogs() {
+      const tbody = document.getElementById('adm-logs-tbody');
+      if (!tbody) return;
+      const q = ((document.getElementById('adm-log-search') || {}).value || '').toLowerCase();
+      const list = ADM.logs.filter(l => !q ||
+        l.action.toLowerCase().includes(q) ||
+        (l.detail || '').toLowerCase().includes(q) ||
+        (l.actor || '').toLowerCase().includes(q));
+
+      const iconMap = {
+        success: ['fa-circle-check', 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'],
+        error: ['fa-circle-exclamation', 'text-red-400 bg-red-500/10 border-red-500/25'],
+        info: ['fa-circle-info', 'text-sky-400 bg-sky-500/10 border-sky-500/25']
+      };
+
+      tbody.innerHTML = list.length === 0
+        ? '<tr><td colspan="4" class="py-10 text-center text-zinc-500">Belum ada aktivitas tercatat.</td></tr>'
+        : list.map(l => {
+          const ico = iconMap[l.type] || iconMap.info;
+          return `
+            <tr class="hover:bg-white/[0.03] transition-colors">
+              <td class="py-2.5 px-3 font-mono text-[11px] text-zinc-500 whitespace-nowrap">${new Date(l.time).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td>
+              <td class="py-2.5 px-3 text-zinc-300 whitespace-nowrap">${l.actor || '-'}</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white">
+                  <span class="w-5 h-5 rounded-md border flex items-center justify-center ${ico[1]}"><i class="fa-solid ${ico[0]} text-[9px]"></i></span>
+                  ${l.action}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 text-[11px] text-zinc-400">${l.detail || '-'}</td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function clearActivityLogs() {
+      if (ADM.logs.length === 0) { showToast('Log aktivitas sudah kosong.', 'info'); return; }
+      if (!confirm('Hapus seluruh riwayat log aktivitas?')) return;
+      ADM.logs = [];
+      saveLS('rexar_activity_log', ADM.logs);
+      renderLogs();
+      updateAdminKPIs();
+      showToast('Log aktivitas berhasil dibersihkan.', 'info');
+    }
+
+    // ================= LAPORAN OWNER =================
+    const REPORT_SERVICE_META = {
+      topup: { label: 'Top Up Game', icon: 'fa-gamepad', color: 'text-accent-400', bar: 'bg-accent-500' },
+      joki: { label: 'Jasa Joki', icon: 'fa-ranking-star', color: 'text-sky-400', bar: 'bg-sky-500' },
+      akun: { label: 'JB Akun', icon: 'fa-shield-halved', color: 'text-purple-400', bar: 'bg-purple-500' }
+    };
+
+    const REPORT_PERIOD_LABEL = {
+      '7': '7 hari terakhir',
+      '30': '30 hari terakhir',
+      '90': '90 hari terakhir',
+      'all': 'seluruh periode'
+    };
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function orderServiceKey(o) {
+      if ((o.id || '').includes('ACC')) return 'akun';
+      if ((o.id || '').includes('JOKI')) return 'joki';
+      return 'topup';
+    }
+
+    function orderDate(o) {
+      if (o.createdAt) {
+        const d = new Date(o.createdAt);
+        if (!isNaN(d.getTime())) return d;
+      }
+      const m = (o.id || '').match(/TRX-(\d{4})(\d{2})(\d{2})-/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return new Date();
+    }
+
+    function startOfDay(d) {
+      const x = new Date(d);
+      x.setHours(0, 0, 0, 0);
+      return x;
+    }
+
+    function reportOrdersForPeriod(period) {
+      const done = ADM.orders.filter(o => o.status === 'SELESAI');
+      if (period === 'all') return done;
+      const days = parseInt(period, 10) || 30;
+      const from = startOfDay(new Date());
+      from.setDate(from.getDate() - (days - 1));
+      return done.filter(o => startOfDay(orderDate(o)) >= from);
+    }
+
+    function buildReportTrend(orders, period) {
+      const now = startOfDay(new Date());
+      const buckets = [];
+
+      if (period === '7' || period === '30') {
+        const days = period === '7' ? 7 : 30;
+        for (let i = days - 1; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(d.getDate() - i);
+          buckets.push({
+            label: `${d.getDate()}/${d.getMonth() + 1}`,
+            title: d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+            from: d, to: new Date(d), total: 0
+          });
+        }
+        const map = new Map(buckets.map(b => [b.from.toDateString(), b]));
+        orders.forEach(o => {
+          const b = map.get(startOfDay(orderDate(o)).toDateString());
+          if (b) b.total += o.total;
+        });
+        return buckets;
+      }
+
+      if (period === '90') {
+        for (let i = 12; i >= 0; i--) {
+          const to = new Date(now);
+          to.setDate(to.getDate() - i * 7);
+          const from = new Date(to);
+          from.setDate(from.getDate() - 6);
+          buckets.push({
+            label: `${from.getDate()}/${from.getMonth() + 1}`,
+            title: `Minggu ${from.getDate()}/${from.getMonth() + 1} – ${to.getDate()}/${to.getMonth() + 1}`,
+            from: from, to: to, total: 0
+          });
+        }
+      } else {
+        for (let i = 11; i >= 0; i--) {
+          const from = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const to = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+          buckets.push({
+            label: from.toLocaleDateString('id-ID', { month: 'short' }),
+            title: from.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+            from: from, to: to, total: 0
+          });
+        }
+      }
+
+      orders.forEach(o => {
+        const d = startOfDay(orderDate(o));
+        const b = buckets.find(x => d >= x.from && d <= x.to);
+        if (b) b.total += o.total;
+      });
+      return buckets;
+    }
+
+    function renderReportTrend(buckets) {
+      const chart = document.getElementById('rep-trend-chart');
+      if (!chart) return;
+      const max = Math.max(...buckets.map(b => b.total), 1);
+      const total = buckets.reduce((sum, b) => sum + b.total, 0);
+      setText('rep-trend-total', `Rp ${total.toLocaleString('id-ID')}`);
+
+      chart.innerHTML = buckets.map((b, i) => {
+        const pct = b.total > 0 ? Math.max(5, Math.round((b.total / max) * 100)) : 2;
+        const showLabel = buckets.length <= 12 || i % 5 === 0 || i === buckets.length - 1;
+        return `
+          <div class="flex-1 h-full flex flex-col items-center justify-end gap-1.5 min-w-0" title="${b.title}: Rp ${b.total.toLocaleString('id-ID')}">
+            <div class="flex-1 w-full flex items-end justify-center min-h-0">
+              <div class="w-full max-w-[28px] rounded-t-md transition-all ${b.total > 0 ? 'bg-gradient-to-t from-accent-500/25 to-accent-400' : 'bg-white/5'}" style="height:${pct}%"></div>
+            </div>
+            <span class="text-[9px] text-zinc-500 whitespace-nowrap overflow-hidden">${showLabel ? b.label : ''}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderReportServices(orders) {
+      const wrap = document.getElementById('rep-service-composition');
+      if (!wrap) return;
+      const agg = { topup: { count: 0, total: 0 }, joki: { count: 0, total: 0 }, akun: { count: 0, total: 0 } };
+      orders.forEach(o => {
+        const k = orderServiceKey(o);
+        agg[k].count++;
+        agg[k].total += o.total;
+      });
+      const grand = orders.reduce((sum, o) => sum + o.total, 0) || 1;
+
+      wrap.innerHTML = Object.entries(REPORT_SERVICE_META).map(([key, meta]) => {
+        const a = agg[key];
+        const share = Math.round((a.total / grand) * 100);
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="flex items-center gap-2 text-zinc-300 font-semibold">
+                <i class="fa-solid ${meta.icon} ${meta.color} text-[10px]"></i>${meta.label}
+              </span>
+              <span class="font-mono text-white">Rp ${a.total.toLocaleString('id-ID')}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/5 overflow-hidden">
+              <div class="h-full ${meta.bar} transition-all" style="width:${share}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-zinc-500">
+              <span>${a.count} transaksi</span><span>${share}% omset</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderReportTopProducts(orders) {
+      const tbody = document.getElementById('rep-top-products');
+      if (!tbody) return;
+      const map = new Map();
+      orders.forEach(o => {
+        const cur = map.get(o.item) || { item: o.item, qty: 0, total: 0 };
+        cur.qty++;
+        cur.total += o.total;
+        map.set(o.item, cur);
+      });
+      const list = [...map.values()].sort((a, b) => b.total - a.total).slice(0, 5);
+
+      tbody.innerHTML = list.length === 0
+        ? '<tr><td colspan="3" class="py-8 text-center text-zinc-500">Belum ada produk terjual pada periode ini.</td></tr>'
+        : list.map((p, i) => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-5 h-5 rounded-md bg-adm-inner border border-adm-line text-[10px] font-bold text-zinc-400 flex items-center justify-center flex-shrink-0">${i + 1}</span>
+                <span class="text-white font-semibold truncate max-w-[240px]" title="${p.item}">${p.item}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-zinc-400 font-mono">${p.qty}x</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-accent-400 whitespace-nowrap">Rp ${p.total.toLocaleString('id-ID')}</td>
+          </tr>`).join('');
+    }
+
+    function renderReportPayments(orders) {
+      const tbody = document.getElementById('rep-payment-table');
+      if (!tbody) return;
+      const map = new Map();
+      orders.forEach(o => {
+        const cur = map.get(o.payment) || { name: o.payment, count: 0, total: 0 };
+        cur.count++;
+        cur.total += o.total;
+        map.set(o.payment, cur);
+      });
+      const list = [...map.values()].sort((a, b) => b.total - a.total);
+      const grand = orders.reduce((sum, o) => sum + o.total, 0) || 1;
+
+      tbody.innerHTML = list.length === 0
+        ? '<tr><td colspan="3" class="py-8 text-center text-zinc-500">Belum ada pembayaran masuk.</td></tr>'
+        : list.map(p => {
+          const share = Math.round((p.total / grand) * 100);
+          return `
+            <tr>
+              <td class="py-2.5 px-3">
+                <span class="text-white font-semibold text-[11px] block">${p.name}</span>
+                <div class="h-1 rounded-full bg-white/5 overflow-hidden mt-1.5"><div class="h-full bg-accent-500" style="width:${share}%"></div></div>
+              </td>
+              <td class="py-2.5 px-3 text-zinc-400 font-mono text-[11px]">${p.count}x</td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold text-white whitespace-nowrap">Rp ${p.total.toLocaleString('id-ID')}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    function renderReportRecent(orders) {
+      const tbody = document.getElementById('rep-recent-orders');
+      if (!tbody) return;
+      const list = [...orders].sort((a, b) => orderDate(b) - orderDate(a)).slice(0, 6);
+
+      tbody.innerHTML = list.length === 0
+        ? '<tr><td colspan="6" class="py-8 text-center text-zinc-500">Belum ada transaksi selesai.</td></tr>'
+        : list.map(o => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-2.5 px-3 font-mono font-bold text-accent-400 whitespace-nowrap">${o.id}</td>
+            <td class="py-2.5 px-3 text-white whitespace-nowrap">${o.customer}</td>
+            <td class="py-2.5 px-3 text-zinc-300 max-w-[260px] truncate" title="${o.item}">${o.item}</td>
+            <td class="py-2.5 px-3 text-zinc-400 text-[11px] whitespace-nowrap">${o.payment}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-white whitespace-nowrap">Rp ${o.total.toLocaleString('id-ID')}</td>
+            <td class="py-2.5 px-3 text-right text-zinc-500 text-[11px] whitespace-nowrap">${orderDate(o).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })}</td>
+          </tr>`).join('');
+    }
+
+    function renderOwnerReport() {
+      const sel = document.getElementById('rep-period');
+      const period = sel ? sel.value : '30';
+      const orders = reportOrdersForPeriod(period);
+
+      const totalRev = orders.reduce((sum, o) => sum + o.total, 0);
+      const count = orders.length;
+      const profit = Math.round(totalRev * 0.18);
+      const avg = count ? Math.round(totalRev / count) : 0;
+
+      const dayMap = new Map();
+      orders.forEach(o => {
+        const d = startOfDay(orderDate(o));
+        const key = d.toDateString();
+        const cur = dayMap.get(key) || { date: d, total: 0 };
+        cur.total += o.total;
+        dayMap.set(key, cur);
+      });
+      const best = [...dayMap.values()].sort((a, b) => b.total - a.total)[0];
+
+      setText('rep-total-revenue', `Rp ${totalRev.toLocaleString('id-ID')}`);
+      setText('rep-total-count', `${count} transaksi selesai`);
+      setText('rep-total-profit', `Rp ${profit.toLocaleString('id-ID')}`);
+      setText('rep-avg-order', `Rp ${avg.toLocaleString('id-ID')}`);
+      setText('rep-avg-note', `Dari ${count} transaksi pada periode ini`);
+      setText('rep-best-day', best ? best.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-');
+      setText('rep-best-day-value', best ? `Rp ${best.total.toLocaleString('id-ID')}` : 'Belum ada transaksi');
+      setText('rep-period-label', `Rincian omset ${REPORT_PERIOD_LABEL[period] || '30 hari terakhir'}`);
+      setText('rep-status-note', `${ADM.orders.filter(o => o.status === 'PENDING').length} pending • ${ADM.orders.filter(o => o.status === 'DITOLAK').length} ditolak`);
+
+      renderReportTrend(buildReportTrend(orders, period));
+      renderReportServices(orders);
+      renderReportTopProducts(orders);
+      renderReportPayments(orders);
+      renderReportRecent(orders);
+    }
+
+    function exportReportCSV() {
+      const sel = document.getElementById('rep-period');
+      const period = sel ? sel.value : '30';
+      const orders = reportOrdersForPeriod(period);
+      if (orders.length === 0) {
+        showToast('Tidak ada transaksi selesai untuk diekspor.', 'error');
+        return;
+      }
+
+      const rows = [['Kode', 'Tanggal', 'Pelanggan', 'Telepon', 'Layanan', 'Item', 'Metode', 'Total']];
+      orders.forEach(o => rows.push([
+        o.id,
+        orderDate(o).toLocaleDateString('id-ID'),
+        o.customer,
+        o.phone,
+        REPORT_SERVICE_META[orderServiceKey(o)].label,
+        o.item,
+        o.payment,
+        o.total
+      ]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `laporan-rexar-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      logActivity('Ekspor Laporan', `${orders.length} transaksi (${REPORT_PERIOD_LABEL[period] || period})`, 'success');
+      showToast('Laporan CSV berhasil diunduh.', 'success');
+    }
+
+    // Isi data contoh transaksi selesai jika localStorage masih berisi 3 order demo lama,
+    // supaya halaman laporan langsung punya data untuk ditampilkan.
+    function seedDemoOrdersIfNeeded() {
+      const legacyIds = ['TRX-20261128-0042', 'TRX-ACC-2082', 'TRX-JOKI-1043'];
+      const hasDone = ADM.orders.some(o => o.status === 'SELESAI');
+      const onlyLegacy = ADM.orders.length > 0 && ADM.orders.every(o => legacyIds.includes(o.id));
+      if (hasDone || !onlyLegacy) return;
+
+      DEFAULT_ORDERS.forEach(o => {
+        if (!ADM.orders.some(x => x.id === o.id)) {
+          ADM.orders.push(JSON.parse(JSON.stringify(o)));
+        }
+      });
+      saveLS('rexar_orders', ADM.orders);
+    }
+
+    function renderAdminAll() {
+      updateAdminKPIs();
+      renderDashboard();
+      renderAdminOrders();
+      renderAllOrdersTable();
+      populateAdminGameSelect();
+      renderAdminTopupItems();
+      renderAdminJokiItems();
+      renderAdminAccountsTable();
+      renderGames();
+      renderPayments();
+      renderVouchers();
+      renderUsers();
+      renderLogs();
+      renderOwnerReport();
+    }
+
+    function showToast(msg, type = 'info') {
+      const shelf = document.getElementById('toast-shelf');
+      const toast = document.createElement('div');
+      const theme = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-red-600 text-white border-red-400',
+        info: 'bg-adm-card text-white border-accent-500'
+      };
+      toast.className = `${theme[type] || theme.info} border px-4 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 translate-y-3 opacity-0 pointer-events-auto shadow-xl`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-exclamation' : 'fa-bell')}"></i><span>${msg}</span>`;
+      shelf.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initAdminSession();
+      seedDemoOrdersIfNeeded();
+      renderAdminAll();
+      switchAdminSub('dashboard');
+    });
+  </script>
+</body>
+</html>

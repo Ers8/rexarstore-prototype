@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REXAR STORE — Top Up Game & Jual Beli Akun Resmi</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            accent: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            surface: {
+              base: '#111214',
+              card: '#18191c',
+              inner: '#202226',
+              hover: '#26282e',
+              border: '#2c2e33',
+              borderHover: '#3e4148'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #111214;
+      color: #f4f4f5;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .active-card {
+      border-color: #f59e0b !important;
+      background-color: #23211b !important;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body
+  class="min-h-screen flex flex-col bg-surface-base text-zinc-100 antialiased selection:bg-accent-500 selection:text-zinc-950">
+
+  <!-- TOP BAR / ANNOUNCEMENT -->
+  <div
+    class="bg-accent-500 text-zinc-950 text-xs py-1.5 px-4 text-center font-semibold flex items-center justify-center gap-2">
+    <span class="bg-zinc-950 text-accent-400 text-[10px] uppercase font-bold px-2 py-0.5 rounded">Official</span>
+    <span>Layanan Top Up Otomatis 24 Jam & Marketplace Akun Game Bergaransi Anti-HB</span>
+  </div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 bg-surface-card border-b border-surface-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+      <!-- Brand Logo -->
+      <div class="flex items-center cursor-pointer" onclick="navigateTo('topup')">
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-white flex items-center gap-1">
+            REXAR<span class="text-accent-500">STORE</span>
+          </span>
+          <span class="block text-[9px] uppercase tracking-widest text-zinc-400 font-semibold -mt-1">Digital Gaming
+            Store</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-semibold">
+        <button id="nav-btn-topup" onclick="navigateTo('topup')"
+          class="px-4 py-2 rounded-lg transition-colors flex items-center gap-2 bg-surface-inner text-accent-400 border border-surface-border">
+          Top Up Game
+        </button>
+
+        <button id="nav-btn-joki" onclick="navigateTo('joki')"
+          class="px-4 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-inner transition-colors flex items-center gap-2">
+          Jasa Joki
+        </button>
+
+        <button id="nav-btn-jbakun" onclick="navigateTo('jbakun')"
+          class="px-4 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-inner transition-colors flex items-center gap-2">
+          Jual Beli Akun
+        </button>
+
+        <button id="nav-btn-invoice" onclick="navigateTo('invoice')"
+          class="px-4 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-inner transition-colors flex items-center gap-2">
+          Cek Transaksi
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <!-- Auth State UI -->
+        <a id="btn-header-login" href="login.html"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-accent-500 hover:bg-accent-400 text-zinc-950 flex items-center transition-colors">
+          <span>Masuk</span>
+        </a>
+
+        <div id="header-user-chip"
+          class="hidden items-center gap-2 bg-surface-inner border border-surface-border px-2.5 py-1 rounded-lg text-xs">
+          <div class="flex items-center gap-1.5">
+            <span id="header-user-role-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="header-user-name" class="font-bold text-white max-w-[100px] truncate">Admin</span>
+            <span id="header-user-role"
+              class="text-[10px] bg-surface-card text-accent-400 px-1.5 py-0.2 rounded border border-surface-border font-semibold">ADMIN</span>
+          </div>
+          <button onclick="logoutUser()" title="Keluar (Logout)"
+            class="text-zinc-400 hover:text-red-400 ml-1 pl-1.5 border-l border-surface-border">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
+
+        <button onclick="goToAdmin()"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-inner hover:bg-surface-hover border border-surface-border text-zinc-300 hover:text-white flex items-center gap-2 transition-colors"
+          title="Buka panel admin">
+          <i class="fa-solid fa-shield-halved text-[11px]"></i>
+          <span class="hidden sm:inline">Admin</span>
+        </button>
+
+        <a href="https://wa.me/6281234567890" target="_blank"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center transition-colors">
+          <span>CS</span>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Mobile Subnav Bar -->
+    <div
+      class="md:hidden flex items-center justify-around border-t border-surface-border bg-surface-card px-2 py-2.5 text-xs">
+      <button onclick="navigateTo('topup')" id="mob-topup" class="text-accent-500 font-semibold">
+        <span>Top Up</span>
+      </button>
+      <button onclick="navigateTo('joki')" id="mob-joki" class="text-zinc-400 hover:text-white">
+        <span>Joki</span>
+      </button>
+      <button onclick="navigateTo('jbakun')" id="mob-jbakun" class="text-zinc-400 hover:text-white">
+        <span>JB Akun</span>
+      </button>
+      <button onclick="navigateTo('invoice')" id="mob-invoice" class="text-zinc-400 hover:text-white">
+        <span>Cek</span>
+      </button>
+      <button onclick="goToAdmin()" id="mob-admin" class="text-zinc-400 hover:text-white">
+        <span>Admin</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================== -->
+    <!-- SECTION 1: TOP UP GAME (KATALOG CARD & FORM ORDER) -->
+    <!-- ========================================================== -->
+    <section id="view-topup" class="space-y-6">
+
+      <!-- SUB-VIEW A: KATALOG GAME (CARD GRID) -->
+      <div id="topup-catalog-view" class="space-y-5">
+
+        <!-- HERO BANNER PROMO -->
+        <div class="rounded-2xl border border-surface-border bg-surface-card overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-5 items-stretch">
+
+            <div class="lg:col-span-2 p-5 sm:p-8 flex flex-col justify-center bg-surface-card">
+              <span
+                class="inline-flex items-center gap-1.5 self-start text-[10px] font-bold uppercase tracking-wider bg-accent-500 text-zinc-950 px-2.5 py-1 rounded">
+                <i class="fa-solid fa-fire text-[9px]"></i> Promo Spesial
+              </span>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight mt-3">Top Up Mobile Legends,
+                Diamond Masuk Otomatis</h2>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-2">Harga resmi Moonton, proses 1–3 detik, layanan 24 jam.
+                Bayar via QRIS, e-wallet, atau transfer bank.</p>
+              <div class="flex flex-wrap gap-2 mt-4 text-[10px] sm:text-[11px] font-semibold">
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                    class="fa-solid fa-bolt text-emerald-400"></i> Proses 1–3 detik</span>
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                    class="fa-solid fa-shield-halved text-accent-400"></i> 100% Resmi</span>
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                    class="fa-solid fa-headset text-sky-400"></i> Layanan 24 Jam</span>
+              </div>
+              <button onclick="selectGameFromCatalog('mlbb')"
+                class="mt-5 self-start px-5 py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-bolt text-[11px]"></i> Top Up Sekarang
+              </button>
+            </div>
+
+            <div
+              class="order-first lg:order-none lg:col-span-3 relative bg-surface-card flex items-center overflow-hidden">
+              <img src="assets/img/banner-mobile-legend.jpg" alt="Promo Top Up Mobile Legends: Bang Bang"
+                class="block w-full h-auto">
+              <!-- Fade tepi gambar agar menyatu dengan panel teks -->
+              <div
+                class="hidden lg:block absolute inset-y-0 left-0 w-28 xl:w-36 bg-gradient-to-r from-surface-card via-surface-card/70 to-transparent pointer-events-none">
+              </div>
+              <div
+                class="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-surface-card via-surface-card/70 to-transparent pointer-events-none">
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Catalog Header & Search -->
+        <div
+          class="rounded-xl bg-surface-card border border-surface-border p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Katalog Top Up Game</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">Pilih game di bawah ini untuk melakukan top up diamond, UC, atau
+              voucher resmi 24 jam.</p>
+          </div>
+
+          <div class="relative w-full md:w-72">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-zinc-500 text-xs"></i>
+            <input type="text" id="catalog-search" oninput="renderGameCatalog()"
+              placeholder="Cari game... (MLBB, FF, Valorant)"
+              class="w-full bg-surface-inner border border-surface-border rounded-lg pl-9 pr-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-accent-500">
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1 text-xs">
+          <button onclick="filterGameCatalog('all')" id="cat-btn-all"
+            class="px-4 py-2 rounded-lg bg-accent-500 text-zinc-950 font-bold whitespace-nowrap">Semua Game</button>
+          <button onclick="filterGameCatalog('moba')" id="cat-btn-moba"
+            class="px-4 py-2 rounded-lg bg-surface-card border border-surface-border text-zinc-400 hover:text-white font-medium whitespace-nowrap">MOBA</button>
+          <button onclick="filterGameCatalog('fps')" id="cat-btn-fps"
+            class="px-4 py-2 rounded-lg bg-surface-card border border-surface-border text-zinc-400 hover:text-white font-medium whitespace-nowrap">Battle
+            Royale & FPS</button>
+          <button onclick="filterGameCatalog('rpg')" id="cat-btn-rpg"
+            class="px-4 py-2 rounded-lg bg-surface-card border border-surface-border text-zinc-400 hover:text-white font-medium whitespace-nowrap">RPG
+            & Lainnya</button>
+        </div>
+
+        <!-- Game Cards Grid -->
+        <div id="game-catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <!-- Rendered via JS -->
+        </div>
+
+      </div>
+
+      <!-- SUB-VIEW B: HALAMAN FORM TOP UP GAME TERPILIH -->
+      <div id="topup-detail-view" class="hidden space-y-6">
+
+        <!-- Back Button -->
+        <div>
+          <button onclick="showTopupCatalog()"
+            class="px-3.5 py-1.5 rounded-lg bg-surface-card hover:bg-surface-hover border border-surface-border text-xs font-semibold text-zinc-300 hover:text-white inline-flex items-center gap-2 transition-colors">
+            <i class="fa-solid fa-arrow-left text-[11px]"></i>
+            Kembali ke Katalog Game
+          </button>
+        </div>
+
+        <!-- GAME BANNER HEADER -->
+        <div class="rounded-xl bg-surface-card border border-surface-border p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-surface-inner border border-surface-border overflow-hidden relative flex-shrink-0">
+                <img id="det-game-img" alt="" class="w-full h-full object-cover object-top hidden">
+                <div id="det-game-fallback"
+                  class="w-full h-full flex flex-col items-center justify-center font-extrabold text-white">
+                  <span id="det-game-code" class="text-xs uppercase tracking-widest text-accent-500">MLBB</span>
+                  <i id="det-game-icon" class="fa-solid fa-crown text-zinc-300 text-lg mt-0.5"></i>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <h1 id="det-game-name" class="text-xl sm:text-2xl font-bold text-white tracking-tight">Mobile Legends:
+                    Bang Bang</h1>
+                  <span id="det-game-pub"
+                    class="text-[10px] bg-surface-inner text-zinc-300 font-semibold px-2 py-0.5 rounded border border-surface-border">Moonton</span>
+                </div>
+                <p id="det-game-desc" class="text-xs text-zinc-400 max-w-xl">
+                  Masukkan User ID dan Zone ID Anda, pilih nominal diamond, lalu selesaikan pembayaran.
+                </p>
+                <div class="flex items-center gap-4 text-[11px] text-zinc-400 pt-1">
+                  <span class="flex items-center gap-1 text-emerald-400"><i class="fa-solid fa-bolt"></i> Proses
+                    Cepat</span>
+                  <span class="flex items-center gap-1 text-accent-400"><i class="fa-solid fa-star"></i> 4.9 /
+                    5.0</span>
+                  <span class="flex items-center gap-1"><i class="fa-solid fa-headset"></i> Layanan 24 Jam</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN 4-STEP GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT COLUMN: STEP 1 & 2 (8 cols) -->
+          <div class="lg:col-span-8 space-y-6">
+
+            <!-- STEP 1: DATA AKUN -->
+            <div class="bg-surface-card border border-surface-border rounded-xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">1</span>
+                  <h2 class="text-base font-bold text-white">Masukkan Data Akun</h2>
+                </div>
+                <button onclick="toggleIdGuide()"
+                  class="text-xs text-accent-400 hover:underline flex items-center gap-1 font-medium">
+                  <i class="fa-regular fa-circle-question"></i> Petunjuk ID
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div id="tu-uid-col" class="sm:col-span-6 space-y-1.5">
+                  <label id="tu-uid-label" class="text-xs font-medium text-zinc-300">User ID</label>
+                  <input type="text" id="tu-user-id" value="12345678" placeholder="Contoh: 12345678"
+                    class="w-full bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-accent-500">
+                </div>
+
+                <div id="tu-zone-col" class="sm:col-span-3 space-y-1.5">
+                  <label id="tu-zone-label" class="text-xs font-medium text-zinc-300">Zone ID</label>
+                  <input type="text" id="tu-zone-id" value="2001" placeholder="(2001)"
+                    class="w-full bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-accent-500">
+                </div>
+
+                <div class="sm:col-span-3">
+                  <button type="button" onclick="verifyIdOnline()"
+                    class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-bold py-2.5 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass"></i> Cek ID
+                  </button>
+                </div>
+              </div>
+
+              <!-- Nickname Box -->
+              <div id="tu-nick-box"
+                class="mt-3.5 p-3 rounded-lg bg-surface-inner border border-emerald-500/40 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 text-emerald-400">
+                  <i class="fa-solid fa-circle-check text-sm"></i>
+                  <span>Nickname: <strong id="tu-nick-label" class="text-white font-mono">REXAR_GamerPro</strong></span>
+                </div>
+                <span class="text-[10px] text-emerald-400 font-semibold">Valid ✓</span>
+              </div>
+
+              <!-- ID Guide Popover -->
+              <div id="tu-id-guide"
+                class="hidden mt-3 p-3 bg-surface-inner border border-surface-border rounded-lg text-xs text-zinc-400 space-y-1">
+                <div class="font-bold text-white">Cara Melihat ID Akun:</div>
+                <p id="tu-id-guide-text">Buka game Mobile Legends → ketuk avatar profil di pojok kiri atas. Contoh
+                  format: <strong>12345678 (2001)</strong>.</p>
+              </div>
+            </div>
+
+            <!-- STEP 2: NOMINAL TOP UP -->
+            <div class="bg-surface-card border border-surface-border rounded-xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">2</span>
+                  <h2 class="text-base font-bold text-white">Pilih Nominal Top Up</h2>
+                </div>
+
+                <!-- Filter tabs -->
+                <div
+                  class="flex items-center gap-1 bg-surface-inner p-1 rounded-lg border border-surface-border text-xs">
+                  <button onclick="filterTopupCards('all')" id="tab-card-all"
+                    class="px-3 py-1 rounded bg-accent-500 text-zinc-950 font-bold">Semua</button>
+                  <button onclick="filterTopupCards('populer')" id="tab-card-populer"
+                    class="px-3 py-1 rounded text-zinc-400 hover:text-white font-medium">Populer</button>
+                  <button onclick="filterTopupCards('pass')" id="tab-card-pass"
+                    class="px-3 py-1 rounded text-zinc-400 hover:text-white font-medium">Pass</button>
+                </div>
+              </div>
+
+              <!-- Denom Grid -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="topup-items-grid">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN: STEP 3 & 4 (4 cols) -->
+          <div class="lg:col-span-4 space-y-6">
+
+            <!-- STEP 3: PEMBAYARAN -->
+            <div class="bg-surface-card border border-surface-border rounded-xl p-5 space-y-3">
+              <div class="flex items-center gap-2.5 mb-1">
+                <span
+                  class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">3</span>
+                <h2 class="text-base font-bold text-white">Pilih Pembayaran</h2>
+              </div>
+
+              <div class="space-y-2" id="payment-methods-list">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <!-- STEP 4: KONTAK & CHECKOUT -->
+            <div class="bg-surface-card border border-surface-border rounded-xl p-5 space-y-4">
+              <div class="flex items-center gap-2.5">
+                <span
+                  class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">4</span>
+                <h2 class="text-base font-bold text-white">Kontak & Beli</h2>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-medium text-zinc-300">Nomor WhatsApp</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-2.5 text-zinc-500 text-xs font-mono font-bold">+62</span>
+                  <input type="text" id="tu-phone" value="81234567890" placeholder="81234567890"
+                    class="w-full bg-surface-inner border border-surface-border rounded-lg pl-12 pr-3.5 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-accent-500">
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <input type="text" id="tu-promo" placeholder="Kode Promo: REXAR2K"
+                  class="flex-1 bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white uppercase font-mono focus:outline-none focus:border-accent-500">
+                <button onclick="applyVoucher()"
+                  class="px-3.5 py-2 rounded-lg bg-surface-hover hover:bg-zinc-700 border border-surface-border text-xs font-semibold text-zinc-200">
+                  Pakai
+                </button>
+              </div>
+
+              <!-- Summary Box -->
+              <div class="bg-surface-inner border border-surface-border rounded-lg p-3.5 space-y-2 text-xs">
+                <div class="flex justify-between text-zinc-400">
+                  <span>Item</span>
+                  <span id="box-item-name" class="font-bold text-white">257 Diamonds</span>
+                </div>
+                <div class="flex justify-between text-zinc-400">
+                  <span>Pembayaran</span>
+                  <span id="box-pay-name" class="font-bold text-white">QRIS Instan</span>
+                </div>
+                <div id="box-discount-row" class="hidden flex justify-between text-emerald-400 font-bold">
+                  <span>Diskon Promo</span>
+                  <span id="box-discount-val">- Rp 2.000</span>
+                </div>
+                <div class="pt-2 border-t border-surface-border flex justify-between items-baseline">
+                  <span class="font-bold text-zinc-300">Total Bayar:</span>
+                  <span id="box-total-price" class="text-lg font-bold text-accent-400 font-mono">Rp 63.800</span>
+                </div>
+              </div>
+
+              <button onclick="openTopupCheckout()"
+                class="w-full py-3 rounded-lg font-bold text-zinc-950 bg-accent-500 hover:bg-accent-400 text-sm tracking-wide transition-colors flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cart-shopping"></i>
+                Beli Sekarang
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- SECTION: JASA JOKI RANK (FLAT CHARCOAL & GOLD) -->
+    <!-- ========================================================== -->
+    <section id="view-joki" class="hidden space-y-6">
+
+      <!-- JOKI BANNER HEADER -->
+      <div class="rounded-2xl border border-surface-border bg-surface-card overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-5 items-stretch">
+
+          <div class="lg:col-span-2 p-5 sm:p-8 flex flex-col justify-center bg-surface-card">
+            <span
+              class="inline-flex items-center gap-1.5 self-start text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded">
+              <i class="fa-solid fa-circle text-[6px]"></i> Open Order
+            </span>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-white leading-tight mt-3">Jasa Joki Rank Mobile Legends
+            </h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-2">Dikerjakan langsung oleh tim pro player tanpa cheat atau
+              script. Privasi akun aman 100%, pengerjaan cepat sesuai jadwal agar tidak bertabrakan dengan jam bermain
+              Anda.</p>
+            <div class="flex flex-wrap gap-2 mt-4 text-[10px] sm:text-[11px] font-semibold">
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                  class="fa-solid fa-shield-halved text-emerald-400"></i> Privasi &amp; V2L Aman</span>
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                  class="fa-solid fa-bolt text-accent-400"></i> High Winrate</span>
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                  class="fa-solid fa-clock text-sky-400"></i> Estimasi 2–24 Jam</span>
+            </div>
+            <button onclick="startJokiOrder()"
+              class="mt-5 self-start px-5 py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors">
+              <i class="fa-solid fa-trophy text-[11px]"></i> Pesan Joki Sekarang
+            </button>
+          </div>
+
+          <div
+            class="order-first lg:order-none lg:col-span-3 relative bg-surface-card flex items-center overflow-hidden">
+            <img src="assets/img/banner-mobile-legend.jpg" alt="Jasa Joki Rank Mobile Legends"
+              class="block w-full h-auto">
+            <div
+              class="hidden lg:block absolute inset-y-0 left-0 w-28 xl:w-36 bg-gradient-to-r from-surface-card via-surface-card/70 to-transparent pointer-events-none">
+            </div>
+            <div
+              class="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-surface-card via-surface-card/70 to-transparent pointer-events-none">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 4-STEP JOKI GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: STEP 1 & 2 (8 cols) -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- STEP 1: DATA LOGIN AKUN -->
+          <div class="bg-surface-card border border-surface-border rounded-xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span
+                  class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">1</span>
+                <h2 class="text-base font-bold text-white">Lengkapi Data Login Akun</h2>
+              </div>
+              <span class="text-[11px] text-emerald-400 font-medium"><i class="fa-solid fa-lock mr-1"></i>Data
+                Terenkripsi</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div class="space-y-1.5">
+                <label class="font-medium text-zinc-300">Login Via</label>
+                <select id="jk-login-via"
+                  class="w-full bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-accent-500 cursor-pointer">
+                  <option value="Moonton">Moonton (Rekomendasi)</option>
+                  <option value="VK">VK</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="TikTok">TikTok</option>
+                </select>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="font-medium text-zinc-300">User ID & Nickname Game</label>
+                <input type="text" id="jk-userid" value="12345678 (REXAR_GamerPro)"
+                  placeholder="Contoh: 12345678 (Nickname)"
+                  class="w-full bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-accent-500">
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="font-medium text-zinc-300">Email / No. HP / Username Akun</label>
+                <input type="text" id="jk-email" placeholder="emailakun@gmail.com"
+                  class="w-full bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-accent-500">
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="font-medium text-zinc-300">Password Akun</label>
+                <div class="relative">
+                  <input type="password" id="jk-password" placeholder="Masukkan password"
+                    class="w-full bg-surface-inner border border-surface-border rounded-lg pl-3.5 pr-10 py-2.5 text-white focus:outline-none focus:border-accent-500">
+                  <button type="button" onclick="toggleJokiPass()"
+                    class="absolute right-3 top-2.5 text-zinc-400 hover:text-white">
+                    <i id="jk-eye-icon" class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="font-medium text-zinc-300">Request Hero (Minimal 3 Hero)</label>
+                <input type="text" id="jk-heroes" placeholder="Contoh: Fanny, Ling, Hayabusa"
+                  class="w-full bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-accent-500">
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="font-medium text-zinc-300">Catatan untuk Penjoki (Opsional)</label>
+                <input type="text" id="jk-notes" placeholder="Contoh: Main malam jam 20.00 WIB"
+                  class="w-full bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-accent-500">
+              </div>
+            </div>
+
+            <div
+              class="p-3 rounded-lg bg-surface-inner border border-surface-border text-[11px] text-zinc-400 space-y-1">
+              <div class="font-bold text-accent-400">Penting Sebelum Order Joki:</div>
+              <p>• Pastikan Verifikasi 2 Langkah (V2L) sudah dimatikan atau standby WhatsApp saat admin meminta kode
+                verifikasi.</p>
+              <p>• Dilarang login ke akun selama proses joki berlangsung tanpa konfirmasi ke admin.</p>
+            </div>
+          </div>
+
+          <!-- STEP 2: PILIH PAKET JOKI -->
+          <div class="bg-surface-card border border-surface-border rounded-xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span
+                  class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">2</span>
+                <h2 class="text-base font-bold text-white">Pilih Layanan & Paket Joki</h2>
+              </div>
+
+              <!-- Filter Tabs -->
+              <div
+                class="flex items-center gap-1 bg-surface-inner p-1 rounded-lg border border-surface-border text-xs self-start">
+                <button onclick="filterJokiCards('all')" id="tab-joki-all"
+                  class="px-3 py-1 rounded bg-accent-500 text-zinc-950 font-bold">Semua</button>
+                <button onclick="filterJokiCards('eceran')" id="tab-joki-eceran"
+                  class="px-3 py-1 rounded text-zinc-400 hover:text-white font-medium">Per Bintang</button>
+                <button onclick="filterJokiCards('paket')" id="tab-joki-paket"
+                  class="px-3 py-1 rounded text-zinc-400 hover:text-white font-medium">Paket Rank</button>
+              </div>
+            </div>
+
+            <!-- Joki Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="joki-items-grid">
+              <!-- Rendered via JS -->
+            </div>
+
+            <!-- Quantity Selector (Untuk Eceran / Bintang) -->
+            <div id="joki-qty-container"
+              class="mt-4 p-4 rounded-lg bg-surface-inner border border-surface-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-white block">Jumlah Bintang / Match</span>
+                <span class="text-[11px] text-zinc-400">Atur berapa bintang yang ingin dinaikkan</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="changeJokiQty(-1)"
+                  class="w-8 h-8 rounded-lg bg-surface-card border border-surface-border hover:border-accent-500 text-white font-bold">-</button>
+                <span id="jk-qty-val" class="w-10 text-center font-mono font-bold text-base text-accent-400">5</span>
+                <button type="button" onclick="changeJokiQty(1)"
+                  class="w-8 h-8 rounded-lg bg-surface-card border border-surface-border hover:border-accent-500 text-white font-bold">+</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: STEP 3 & 4 (4 cols) -->
+        <div class="lg:col-span-4 space-y-6">
+
+          <!-- STEP 3: PEMBAYARAN JOKI -->
+          <div class="bg-surface-card border border-surface-border rounded-xl p-5 space-y-3">
+            <div class="flex items-center gap-2.5 mb-1">
+              <span
+                class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">3</span>
+              <h2 class="text-base font-bold text-white">Pilih Pembayaran</h2>
+            </div>
+
+            <div class="space-y-2" id="joki-payment-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- STEP 4: KONTAK & CHECKOUT JOKI -->
+          <div class="bg-surface-card border border-surface-border rounded-xl p-5 space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="w-6 h-6 rounded-md bg-accent-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center">4</span>
+              <h2 class="text-base font-bold text-white">Kontak & Pesan Joki</h2>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-xs font-medium text-zinc-300">Nomor WhatsApp (Wajib untuk Info Progress)</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-2.5 text-zinc-500 text-xs font-mono font-bold">+62</span>
+                <input type="text" id="jk-phone" value="81234567890" placeholder="81234567890"
+                  class="w-full bg-surface-inner border border-surface-border rounded-lg pl-12 pr-3.5 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-accent-500">
+              </div>
+            </div>
+
+            <!-- Summary Box -->
+            <div class="bg-surface-inner border border-surface-border rounded-lg p-3.5 space-y-2 text-xs">
+              <div class="flex justify-between text-zinc-400">
+                <span>Paket Joki</span>
+                <span id="jk-box-item" class="font-bold text-white">Joki Epic (Per Bintang)</span>
+              </div>
+              <div class="flex justify-between text-zinc-400">
+                <span>Kuantitas</span>
+                <span id="jk-box-qty" class="font-mono font-bold text-zinc-200">5 Bintang</span>
+              </div>
+              <div class="flex justify-between text-zinc-400">
+                <span>Pembayaran</span>
+                <span id="jk-box-pay" class="font-bold text-white">QRIS Instan</span>
+              </div>
+              <div class="pt-2 border-t border-surface-border flex justify-between items-baseline">
+                <span class="font-bold text-zinc-300">Total Tagihan:</span>
+                <span id="jk-box-total" class="text-lg font-bold text-accent-400 font-mono">Rp 30.000</span>
+              </div>
+            </div>
+
+            <button onclick="checkoutJokiOrder()"
+              class="w-full py-3 rounded-lg font-bold text-zinc-950 bg-accent-500 hover:bg-accent-400 text-sm tracking-wide transition-colors flex items-center justify-center gap-2">
+              <i class="fa-solid fa-trophy"></i>
+              Pesan Joki Sekarang
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- SECTION 2: JUAL BELI AKUN (ACURSIO FLAT CHARCOAL) -->
+    <!-- ========================================================== -->
+    <section id="view-jbakun" class="hidden space-y-6">
+
+      <!-- BANNER HEADER -->
+      <div class="rounded-2xl border border-surface-border bg-surface-card overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-5 items-stretch">
+
+          <div class="lg:col-span-2 p-5 sm:p-8 flex flex-col justify-center bg-surface-card">
+            <span
+              class="inline-flex items-center gap-1.5 self-start text-[10px] font-bold uppercase tracking-wider bg-accent-500/15 text-accent-400 border border-accent-500/30 px-2.5 py-1 rounded">
+              <i class="fa-solid fa-shield-halved text-[9px]"></i> Rekber Resmi • Garansi 30 Hari
+            </span>
+            <h1 class="text-xl sm:text-3xl font-extrabold text-white leading-tight mt-3">Marketplace Jual Beli Akun Game
+            </h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-2">Stok akun Mobile Legends, Free Fire, dan PUBG Mobile yang
+              telah dicek keamanannya (Monsep / All Unbind) serta dilindungi garansi resmi toko.</p>
+            <div class="flex flex-wrap gap-2 mt-4 text-[10px] sm:text-[11px] font-semibold">
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                  class="fa-solid fa-circle-check text-emerald-400"></i> Akun Terverifikasi</span>
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                  class="fa-solid fa-shield-halved text-accent-400"></i> Anti-Hackback</span>
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-inner border border-surface-border text-zinc-300"><i
+                  class="fa-solid fa-handshake text-sky-400"></i> Rekber Aman</span>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-5">
+              <button onclick="scrollToAccounts()"
+                class="px-5 py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-store text-[11px]"></i> Lihat Stok Akun
+              </button>
+              <button onclick="openModalTitip()"
+                class="px-4 py-2.5 rounded-lg bg-surface-inner hover:bg-surface-hover border border-surface-border text-zinc-200 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-plus text-[11px]"></i> Titip Jual Akun
+              </button>
+            </div>
+          </div>
+
+          <div class="order-first lg:order-none lg:col-span-3 relative bg-surface-card overflow-hidden">
+            <div class="grid grid-cols-3 gap-1 h-56 sm:h-72 lg:h-full lg:min-h-[340px] bg-surface-card">
+              <img src="assets/img/mobile-legend.jpg" alt="Akun Mobile Legends"
+                class="w-full h-full object-cover object-top">
+              <img src="assets/img/free-fire.jpg" alt="Akun Free Fire" class="w-full h-full object-cover object-top">
+              <img src="assets/img/pubg.jpg" alt="Akun PUBG Mobile" class="w-full h-full object-cover object-top">
+            </div>
+            <div
+              class="hidden lg:block absolute inset-y-0 left-0 w-28 xl:w-36 bg-gradient-to-r from-surface-card via-surface-card/70 to-transparent pointer-events-none">
+            </div>
+            <div
+              class="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-surface-card via-surface-card/70 to-transparent pointer-events-none">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="bg-surface-card border border-surface-border rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+            <i class="fa-solid fa-filter text-accent-500"></i>
+            Filter Pencarian Akun
+          </span>
+          <button onclick="resetAccountFilters()" class="text-xs text-accent-400 hover:underline">
+            Reset Filter
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-zinc-500 text-xs"></i>
+            <input type="text" id="af-search" oninput="renderAccounts()" placeholder="Cari skin, hero, kode..."
+              class="w-full bg-surface-inner border border-surface-border rounded-lg pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500">
+          </div>
+
+          <select id="af-game" onchange="renderAccounts()"
+            class="bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500 cursor-pointer">
+            <option value="all">Semua Game</option>
+            <option value="MLBB" selected>Mobile Legends (MLBB)</option>
+            <option value="FF">Free Fire (FF)</option>
+            <option value="PUBG">PUBG Mobile</option>
+          </select>
+
+          <select id="af-rank" onchange="renderAccounts()"
+            class="bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500 cursor-pointer">
+            <option value="all">Semua Rank</option>
+            <option value="Immortal">Mythical Immortal</option>
+            <option value="Glory">Mythical Glory</option>
+            <option value="Mythic">Mythic</option>
+            <option value="Master">Master (FF)</option>
+          </select>
+
+          <select id="af-bind" onchange="renderAccounts()"
+            class="bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500 cursor-pointer">
+            <option value="all">Semua Status Bind</option>
+            <option value="Monsep">Monsep (Moonton Sepaket)</option>
+            <option value="All Unbind">All Unbind 3rd Party</option>
+          </select>
+
+          <select id="af-status" onchange="renderAccounts()"
+            class="bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500 cursor-pointer">
+            <option value="all">Semua Status</option>
+            <option value="READY" selected>Hanya Ready Stok</option>
+            <option value="SOLD">Sudah Terjual</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ACCOUNT CARDS GRID -->
+      <div id="accounts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered via JS -->
+      </div>
+
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- SECTION 3: INVOICE & CEK TRANSAKSI -->
+    <!-- ========================================================== -->
+    <section id="view-invoice" class="hidden space-y-6">
+
+      <div class="max-w-2xl mx-auto bg-surface-card border border-surface-border rounded-xl p-6 sm:p-8">
+
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border pb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-white">Invoice Pembayaran</h2>
+              <span id="inv-badge"
+                class="bg-accent-500/20 text-accent-400 border border-accent-500/30 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                Menunggu Pembayaran
+              </span>
+            </div>
+            <div class="text-xs text-zinc-400 mt-0.5">Kode Pesanan: <span id="inv-code"
+                class="text-accent-400 font-mono font-bold">TRX-20261128-0042</span></div>
+          </div>
+
+          <div class="bg-surface-inner px-3.5 py-2 rounded-lg border border-surface-border text-right">
+            <span class="text-[10px] text-zinc-500 block uppercase font-bold">Batas Waktu</span>
+            <span id="inv-timer" class="text-base font-mono font-bold text-rose-400">14:52</span>
+          </div>
+        </div>
+
+        <div class="py-5 space-y-3 text-xs border-b border-surface-border">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <span class="text-zinc-500 block">Layanan:</span>
+              <span id="inv-lbl-game" class="font-bold text-white">Mobile Legends</span>
+            </div>
+            <div>
+              <span class="text-zinc-500 block">Item:</span>
+              <span id="inv-lbl-item" class="font-bold text-white">257 Diamonds</span>
+            </div>
+            <div>
+              <span class="text-zinc-500 block">Tujuan:</span>
+              <span id="inv-lbl-target" class="font-mono text-zinc-200 font-semibold">12345678 (2001)</span>
+            </div>
+            <div>
+              <span class="text-zinc-500 block">Pembayaran:</span>
+              <span id="inv-lbl-pay" class="font-bold text-white">QRIS Instan</span>
+            </div>
+          </div>
+
+          <div
+            class="bg-surface-inner p-4 rounded-lg border border-surface-border flex items-center justify-between mt-3">
+            <div>
+              <span class="text-zinc-400 block text-xs">Total Tagihan:</span>
+              <span class="text-[10px] text-zinc-500">Transfer tepat sesuai nominal</span>
+            </div>
+            <span id="inv-lbl-amount" class="text-2xl font-bold font-mono text-accent-400">Rp 63.800</span>
+          </div>
+        </div>
+
+        <!-- QRIS Block -->
+        <div class="py-5 text-center space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-300 block">Scan Kode QRIS</span>
+
+          <div class="inline-block p-4 bg-white rounded-xl">
+            <div
+              class="w-44 h-44 bg-zinc-100 rounded-lg flex flex-col items-center justify-center relative overflow-hidden border border-zinc-300">
+              <div class="absolute inset-2 grid grid-cols-6 grid-rows-6 gap-1 opacity-90">
+                <div class="bg-zinc-900 col-span-2 row-span-2 rounded-sm"></div>
+                <div class="bg-zinc-900 col-span-1 row-span-1"></div>
+                <div class="bg-zinc-900 col-span-1 row-span-1"></div>
+                <div class="bg-zinc-900 col-span-2 row-span-2 rounded-sm"></div>
+                <div class="bg-zinc-900 col-span-1 row-span-1"></div>
+                <div class="bg-zinc-900 col-span-2 row-span-2"></div>
+                <div class="bg-zinc-900 col-span-1 row-span-1"></div>
+                <div class="bg-zinc-900 col-span-2 row-span-2 rounded-sm"></div>
+              </div>
+              <div class="z-10 bg-white px-2.5 py-1 rounded text-[11px] font-bold text-zinc-900 border border-zinc-300">
+                QRIS REXAR
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-400 max-w-sm mx-auto">
+            Mendukung DANA, GoPay, OVO, ShopeePay, dan seluruh aplikasi Mobile Banking.
+          </p>
+        </div>
+
+        <!-- Upload Proof -->
+        <div class="pt-5 border-t border-surface-border space-y-3">
+          <label class="text-xs font-bold text-zinc-300 block">Masukkan Nomor Referensi / ID Transaksi Bukti
+            Transfer:</label>
+          <div class="flex gap-2">
+            <input type="text" id="inv-input-proof" value="DANA-9928172918" placeholder="Contoh: DANA-9928172918"
+              class="flex-1 bg-surface-inner border border-surface-border rounded-lg px-3.5 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-accent-500">
+            <button onclick="submitProofOnline()"
+              class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
+              Kirim Bukti
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-surface-card border-t border-surface-border mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+        <!-- Brand & Info -->
+        <div class="space-y-3">
+          <div>
+            <span class="text-lg font-extrabold tracking-tight text-white">REXAR<span
+                class="text-accent-500">STORE</span></span>
+            <span class="block text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Digital Gaming
+              Store</span>
+          </div>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Layanan top up diamond game online, jasa joki rank terpercaya, dan marketplace jual beli akun bergaransi
+            resmi Anti-Hackback 30 hari.
+          </p>
+          <p class="text-xs text-zinc-500">
+            <i class="fa-solid fa-location-dot text-accent-500 mr-1.5"></i>Majalengka, Jawa Barat
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <a href="https://instagram.com" target="_blank"
+              class="w-8 h-8 rounded-lg bg-surface-inner border border-surface-border hover:border-accent-500 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition-colors"
+              aria-label="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="https://wa.me/6281234567890" target="_blank"
+              class="w-8 h-8 rounded-lg bg-surface-inner border border-surface-border hover:border-emerald-500 text-zinc-400 hover:text-emerald-400 flex items-center justify-center text-xs transition-colors"
+              aria-label="WhatsApp">
+              <i class="fa-brands fa-whatsapp"></i>
+            </a>
+            <a href="https://tiktok.com" target="_blank"
+              class="w-8 h-8 rounded-lg bg-surface-inner border border-surface-border hover:border-accent-500 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition-colors"
+              aria-label="TikTok">
+              <i class="fa-brands fa-tiktok"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Peta Situs -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-white">Peta Situs</h4>
+          <ul class="space-y-2 text-xs text-zinc-400">
+            <li><button onclick="navigateTo('topup')" class="hover:text-accent-400 transition-colors">Top Up
+                Game</button></li>
+            <li><button onclick="navigateTo('joki')" class="hover:text-accent-400 transition-colors">Jasa Joki
+                Rank</button></li>
+            <li><button onclick="navigateTo('jbakun')" class="hover:text-accent-400 transition-colors">Jual Beli
+                Akun</button></li>
+            <li><button onclick="navigateTo('invoice')" class="hover:text-accent-400 transition-colors">Cek
+                Transaksi</button></li>
+            <li><a href="login.html" class="hover:text-accent-400 transition-colors">Masuk / Daftar Akun</a></li>
+          </ul>
+        </div>
+
+        <!-- Layanan Populer -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-white">Layanan Populer</h4>
+          <ul class="space-y-2 text-xs text-zinc-400">
+            <li><button onclick="navigateTo('topup'); selectGameFromCatalog('mlbb')"
+                class="hover:text-accent-400 transition-colors">Top Up Mobile Legends</button></li>
+            <li><button onclick="navigateTo('topup'); selectGameFromCatalog('ff')"
+                class="hover:text-accent-400 transition-colors">Top Up Free Fire</button></li>
+            <li><button onclick="navigateTo('topup'); selectGameFromCatalog('valorant')"
+                class="hover:text-accent-400 transition-colors">Top Up Valorant</button></li>
+            <li><button onclick="navigateTo('joki')" class="hover:text-accent-400 transition-colors">Joki Rank
+                MLBB</button></li>
+            <li><button onclick="navigateTo('jbakun')" class="hover:text-accent-400 transition-colors">Stok Akun
+                Bergaransi</button></li>
+          </ul>
+        </div>
+
+        <!-- Pembayaran & Bantuan -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-white">Metode Pembayaran</h4>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-zinc-300">
+            <span class="px-2.5 py-1 rounded bg-surface-inner border border-surface-border">QRIS</span>
+            <span class="px-2.5 py-1 rounded bg-surface-inner border border-surface-border">DANA</span>
+            <span class="px-2.5 py-1 rounded bg-surface-inner border border-surface-border">GoPay</span>
+            <span class="px-2.5 py-1 rounded bg-surface-inner border border-surface-border">ShopeePay</span>
+            <span class="px-2.5 py-1 rounded bg-surface-inner border border-surface-border">BCA</span>
+            <span class="px-2.5 py-1 rounded bg-surface-inner border border-surface-border">Mandiri</span>
+            <span class="px-2.5 py-1 rounded bg-surface-inner border border-surface-border">BRI</span>
+          </div>
+          <div class="pt-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-1.5">Layanan Pelanggan</h4>
+            <p class="text-[11px] text-zinc-400">Buka Setiap Hari: 08.00 – 23.00 WIB</p>
+            <a href="https://wa.me/6281234567890" target="_blank"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:underline mt-1">
+              <i class="fa-brands fa-whatsapp"></i> +62 812-3456-7890
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Copyright Bar -->
+      <div
+        class="mt-8 pt-6 border-t border-surface-border flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-zinc-500">
+        <div>&copy; 2026 REXAR STORE. Seluruh hak cipta dilindungi.</div>
+        <div class="flex items-center gap-4">
+          <a href="#" onclick="showToast('Semua transaksi dilindungi garansi resmi toko.', 'info'); return false;"
+            class="hover:text-zinc-300 transition-colors">Syarat &amp; Ketentuan</a>
+          <a href="#" onclick="showToast('Data pelanggan dan login dienkripsi aman.', 'info'); return false;"
+            class="hover:text-zinc-300 transition-colors">Kebijakan Privasi</a>
+          <a href="#" onclick="showToast('Garansi Anti-Hackback berlaku 30 hari penuh.', 'info'); return false;"
+            class="hover:text-zinc-300 transition-colors">Garansi Anti-HB</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================== -->
+  <!-- MODAL: DETAIL AKUN & REKBER (ACURSIO) -->
+  <!-- ========================================================== -->
+  <div id="modal-account"
+    class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-surface-card border border-surface-border rounded-xl max-w-3xl w-full p-6 space-y-5 relative my-8">
+
+      <button onclick="closeModalAccount()"
+        class="absolute right-4 top-4 w-8 h-8 rounded-lg bg-surface-inner text-zinc-400 hover:text-white flex items-center justify-center border border-surface-border">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span id="m-acc-code"
+            class="bg-surface-inner text-accent-400 border border-surface-border text-xs font-mono font-bold px-2 py-0.5 rounded">#RX-2082</span>
+          <span id="m-acc-status"
+            class="bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2 py-0.5 rounded">READY</span>
+          <span
+            class="bg-surface-inner text-zinc-300 border border-surface-border text-xs font-medium px-2 py-0.5 rounded">Garansi
+            Anti-HB 30 Hari</span>
+        </div>
+        <h3 id="m-acc-title" class="text-lg font-bold text-white leading-snug">
+          [MLBB] SULTAN 428 SKIN | 3 COLLECTOR | KOF CHOU | ALL UNBIND
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <div class="space-y-2.5">
+          <div
+            class="h-52 bg-surface-inner rounded-lg border border-surface-border flex flex-col items-center justify-center p-4 text-center">
+            <div
+              class="w-14 h-14 rounded-lg bg-surface-card border border-surface-border flex items-center justify-center text-accent-500 text-2xl mb-2">
+              <i class="fa-solid fa-gamepad"></i>
+            </div>
+            <span id="m-gallery-label" class="text-xs font-bold text-white">Screenshot Profil & Ranked Winrate</span>
+            <span class="text-[10px] text-zinc-400">Bukti Foto Terverifikasi Admin REXAR</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-[10px]">
+            <button onclick="setGallery('Profil & Winrate 68%')"
+              class="py-1.5 px-2 bg-surface-inner border border-accent-500 text-accent-400 font-bold rounded text-center">1.
+              Profil</button>
+            <button onclick="setGallery('3 Koleksi Skin Collector')"
+              class="py-1.5 px-2 bg-surface-inner border border-surface-border text-zinc-400 hover:text-white rounded text-center">2.
+              Skin</button>
+            <button onclick="setGallery('Status Bind Moonton Sepaket')"
+              class="py-1.5 px-2 bg-surface-inner border border-surface-border text-zinc-400 hover:text-white rounded text-center">3.
+              Moonton</button>
+            <button onclick="setGallery('All Unbind 3rd Party Bersih')"
+              class="py-1.5 px-2 bg-surface-inner border border-surface-border text-zinc-400 hover:text-white rounded text-center">4.
+              Unbind</button>
+          </div>
+
+          <div class="bg-surface-inner border border-surface-border p-3 rounded-lg text-xs space-y-1">
+            <span class="font-bold text-emerald-400 block">Jaminan Keamanan Rekber:</span>
+            <p class="text-[11px] text-zinc-400">• Garansi Anti-Hackback (Anti-HB) 30 hari penuh.</p>
+            <p class="text-[11px] text-zinc-400">• Dana ditahan rekber toko sampai pembeli konfirmasi akun aman.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3.5">
+          <div
+            class="bg-surface-inner p-3.5 rounded-lg border border-surface-border flex items-baseline justify-between">
+            <span class="text-xs text-zinc-400">Harga Akun:</span>
+            <span id="m-acc-price" class="text-2xl font-bold font-mono text-accent-400">Rp 1.850.000</span>
+          </div>
+
+          <div class="bg-surface-inner p-3 rounded-lg border border-surface-border space-y-1.5 text-xs">
+            <div class="flex justify-between py-1 border-b border-surface-border">
+              <span class="text-zinc-400">Total Hero / Skin:</span>
+              <span id="m-acc-stats" class="font-bold text-white">124 Hero / 428 Skin</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-surface-border">
+              <span class="text-zinc-400">Tier / Winrate:</span>
+              <span id="m-acc-tier" class="font-bold text-zinc-200">Immortal (WR 68.4%)</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-surface-border">
+              <span class="text-zinc-400">Moonton:</span>
+              <span class="font-bold text-emerald-400">Sepaket Email Pertama</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-zinc-400">Pihak Ketiga:</span>
+              <span class="font-bold text-emerald-400">All Unbind (No Minus) ✓</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <input type="text" id="m-buyer-name" value="Desta Erlangga" placeholder="Nama Pembeli"
+              class="w-full bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500">
+            <input type="text" id="m-buyer-phone" value="081234567890" placeholder="Nomor WhatsApp"
+              class="w-full bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500">
+            <input type="email" id="m-buyer-email" value="desta.erlangga@gmail.com"
+              placeholder="Email Baru (Pengalihan Moonton)"
+              class="w-full bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-500">
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button onclick="checkoutAccountRekber()"
+              class="w-full py-3 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs tracking-wide transition-colors">
+              Checkout & Amankan Akun
+            </button>
+            <a href="https://wa.me/6281234567890" target="_blank"
+              class="w-full py-2 rounded-lg bg-surface-inner border border-surface-border hover:bg-surface-hover text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-whatsapp"></i> Chat Admin Rekber via WA
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: TITIP JUAL AKUN -->
+  <div id="modal-titip" class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-card border border-surface-border rounded-xl max-w-md w-full p-6 space-y-4 relative">
+      <div class="flex items-center justify-between border-b border-surface-border pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-tags text-accent-500"></i>
+          Titip Jual Akun ke REXAR STORE
+        </h3>
+        <button onclick="closeModalTitip()" class="text-zinc-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-zinc-400 block mb-1">Game</label>
+          <select class="w-full bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-white">
+            <option>Mobile Legends: Bang Bang</option>
+            <option>Free Fire</option>
+            <option>PUBG Mobile</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-zinc-400 block mb-1">Judul / Sorotan Akun</label>
+          <input type="text" id="tj-inp-title" placeholder="Contoh: Sultan 3 Collector + KOF Chou"
+            class="w-full bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="text-zinc-400 block mb-1">Harga Jual yang Diinginkan (Rp)</label>
+          <input type="number" id="tj-inp-price" placeholder="1250000"
+            class="w-full bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-zinc-400 block mb-1">Nomor WhatsApp</label>
+          <input type="text" placeholder="08xxxxxxxxxx"
+            class="w-full bg-surface-inner border border-surface-border rounded-lg px-3 py-2 text-white font-mono">
+        </div>
+      </div>
+
+      <button onclick="submitTitipOnline()"
+        class="w-full py-2.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold text-xs mt-2">
+        Kirim Data Akun
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-shelf" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORE = {
+      activeTab: 'topup',
+      catalogFilter: 'all',
+      activeGame: null,
+      gamesCatalog: [
+        {
+          id: 'mlbb', code: 'MLBB', name: 'Mobile Legends: Bang Bang', publisher: 'Moonton', category: 'moba', icon: 'fa-crown', badge: 'Populer',
+          image: 'assets/img/mobile-legend.jpg',
+          hasZone: true, uidLabel: 'User ID', zoneLabel: 'Zone ID', uidPlaceholder: '12345678', zonePlaceholder: '2001',
+          desc: 'Masukkan User ID dan Zone ID Anda, pilih nominal diamond, lalu selesaikan pembayaran. Diamond masuk otomatis dalam 1–3 detik.',
+          guide: 'Buka game Mobile Legends → ketuk avatar profil di pojok kiri atas. Contoh format: 12345678 (2001).',
+          items: [
+            { name: '86 Diamonds', price: 21300, type: 'populer', badge: null },
+            { name: '172 Diamonds', price: 42600, type: 'populer', badge: null },
+            { name: '257 Diamonds', price: 63800, type: 'populer', badge: 'Populer' },
+            { name: 'Weekly Diamond Pass', price: 28500, type: 'pass', badge: 'Hemat' },
+            { name: '344 Diamonds', price: 85000, type: 'all', badge: null },
+            { name: '429 Diamonds', price: 106500, type: 'all', badge: null },
+            { name: '514 Diamonds', price: 127800, type: 'all', badge: null },
+            { name: '706 Diamonds', price: 171000, type: 'populer', badge: 'Terlaris' },
+            { name: 'Twilight Pass MLBB', price: 145000, type: 'pass', badge: 'Pass' }
+          ]
+        },
+        {
+          id: 'ff', code: 'FF', name: 'Free Fire', publisher: 'Garena', category: 'fps', icon: 'fa-fire', badge: 'Populer',
+          image: 'assets/img/free-fire.jpg',
+          hasZone: false, uidLabel: 'Player ID', zoneLabel: '', uidPlaceholder: '2345678901', zonePlaceholder: '',
+          desc: 'Top up Diamond Free Fire resmi Garena. Cukup masukkan Player ID Anda tanpa perlu kata sandi.',
+          guide: 'Buka game Free Fire → ketuk profil pojok kiri atas, salin angka ID di bawah nickname Anda.',
+          items: [
+            { name: '70 Diamonds', price: 9500, type: 'populer', badge: null },
+            { name: '140 Diamonds', price: 19000, type: 'populer', badge: null },
+            { name: '355 Diamonds', price: 47500, type: 'populer', badge: 'Populer' },
+            { name: 'Membership Mingguan', price: 28000, type: 'pass', badge: 'Hemat' },
+            { name: '720 Diamonds', price: 95000, type: 'all', badge: null },
+            { name: '1450 Diamonds', price: 190000, type: 'all', badge: 'Terlaris' }
+          ]
+        },
+        {
+          id: 'pubg', code: 'PUBG', name: 'PUBG Mobile', publisher: 'Level Infinite', category: 'fps', icon: 'fa-crosshairs', badge: null,
+          image: 'assets/img/pubg.jpg',
+          hasZone: false, uidLabel: 'User ID', zoneLabel: '', uidPlaceholder: '5123456789', zonePlaceholder: '',
+          desc: 'Top up UC PUBG Mobile Region Indonesia legal 100%, proses instan masuk ke akun Anda.',
+          guide: 'Buka PUBG Mobile → ketuk profil kanan atas, salin angka ID karakter.',
+          items: [
+            { name: '60 UC', price: 14500, type: 'populer', badge: null },
+            { name: '325 UC', price: 73000, type: 'populer', badge: 'Populer' },
+            { name: '660 UC', price: 145000, type: 'populer', badge: 'Terlaris' },
+            { name: '1800 UC', price: 365000, type: 'all', badge: null },
+            { name: 'Royale Pass Pack', price: 150000, type: 'pass', badge: 'Pass' }
+          ]
+        },
+        {
+          id: 'genshin', code: 'GI', name: 'Genshin Impact', publisher: 'HoYoverse', category: 'rpg', icon: 'fa-wand-sparkles', badge: null,
+          image: 'assets/img/genshin-impact.jpg',
+          hasZone: true, uidLabel: 'UID', zoneLabel: 'Server', uidPlaceholder: '812345678', zonePlaceholder: 'Asia',
+          desc: 'Top up Genesis Crystals & Blessing of the Welkin Moon resmi HoYoverse dengan proses cepat.',
+          guide: 'Lihat UID di pojok kanan bawah layar game Genshin Impact Anda.',
+          items: [
+            { name: '60 Genesis Crystals', price: 14800, type: 'all', badge: null },
+            { name: '300 + 30 Crystals', price: 73000, type: 'populer', badge: null },
+            { name: 'Blessing Welkin Moon', price: 72000, type: 'pass', badge: 'Hemat' },
+            { name: '980 + 110 Crystals', price: 229000, type: 'populer', badge: 'Populer' },
+            { name: '1980 + 260 Crystals', price: 445000, type: 'all', badge: null }
+          ]
+        },
+        {
+          id: 'valorant', code: 'VAL', name: 'Valorant', publisher: 'Riot Games', category: 'fps', icon: 'fa-shield-halved', badge: 'Populer',
+          image: 'assets/img/valorant.jpg',
+          hasZone: false, uidLabel: 'Riot ID (Nama#Tag)', zoneLabel: '', uidPlaceholder: 'REXAR#ID01', zonePlaceholder: '',
+          desc: 'Top up Valorant Points (VP) server Indonesia resmi Riot Games.',
+          guide: 'Masukkan Riot ID lengkap beserta tagar Anda. Contoh: REXAR#ID01.',
+          items: [
+            { name: '475 VP', price: 54000, type: 'populer', badge: null },
+            { name: '1000 VP', price: 108000, type: 'populer', badge: 'Populer' },
+            { name: '2050 VP', price: 215000, type: 'all', badge: null },
+            { name: '3650 VP', price: 375000, type: 'all', badge: 'Terlaris' }
+          ]
+        },
+        {
+          id: 'hok', code: 'HOK', name: 'Honor of Kings', publisher: 'TiMi Studio', category: 'moba', icon: 'fa-chess-king', badge: 'Baru',
+          hasZone: false, uidLabel: 'Player ID', zoneLabel: '', uidPlaceholder: '987654321', zonePlaceholder: '',
+          desc: 'Top up Tokens Honor of Kings murah dan cepat 24 jam.',
+          guide: 'Buka profil Honor of Kings lalu salin nomor Player ID.',
+          items: [
+            { name: '80 Tokens', price: 15500, type: 'populer', badge: null },
+            { name: '240 Tokens', price: 46000, type: 'populer', badge: 'Populer' },
+            { name: '800 Tokens', price: 149000, type: 'all', badge: null },
+            { name: 'Weekly Card Plus', price: 45000, type: 'pass', badge: 'Hemat' }
+          ]
+        },
+        {
+          id: 'codm', code: 'CODM', name: 'Call of Duty Mobile', publisher: 'Garena', category: 'fps', icon: 'fa-bullseye', badge: null,
+          hasZone: false, uidLabel: 'OpenID', zoneLabel: '', uidPlaceholder: '112233445566', zonePlaceholder: '',
+          desc: 'Top up CP Call of Duty Mobile resmi Garena Indonesia.',
+          guide: 'Buka Pengaturan > Lainnya di dalam game untuk menyalin OpenID Anda.',
+          items: [
+            { name: '62 CP', price: 9800, type: 'all', badge: null },
+            { name: '320 CP', price: 49000, type: 'populer', badge: 'Populer' },
+            { name: '640 CP', price: 98000, type: 'all', badge: null }
+          ]
+        },
+        {
+          id: 'roblox', code: 'RBLX', name: 'Roblox Gift Card', publisher: 'Roblox Corp', category: 'rpg', icon: 'fa-cubes', badge: null,
+          hasZone: false, uidLabel: 'Username Roblox', zoneLabel: '', uidPlaceholder: 'RexarPlayer', zonePlaceholder: '',
+          desc: 'Voucher & Robux Roblox resmi dan aman tanpa login akun.',
+          guide: 'Masukkan username akun Roblox Anda dengan benar.',
+          items: [
+            { name: '400 Robux', price: 75000, type: 'populer', badge: null },
+            { name: '800 Robux', price: 149000, type: 'populer', badge: 'Populer' },
+            { name: '1700 Robux', price: 315000, type: 'all', badge: null }
+          ]
+        }
+      ],
+      selectedTopup: {
+        item: '257 Diamonds',
+        price: 63800,
+        payment: 'QRIS Instan',
+        discount: 0,
+        fee: 0
+      },
+      selectedJoki: {
+        item: 'Joki Epic (Per Bintang)',
+        price: 6000,
+        type: 'eceran',
+        qty: 5,
+        payment: 'QRIS Instan',
+        fee: 0
+      },
+      jokiItems: [
+        { name: 'Master / GM (Per Bintang)', price: 4000, type: 'eceran', badge: null },
+        { name: 'Joki Epic (Per Bintang)', price: 6000, type: 'eceran', badge: 'Populer' },
+        { name: 'Joki Legend (Per Bintang)', price: 8000, type: 'eceran', badge: null },
+        { name: 'Mythic Romawi (Per Bintang)', price: 15000, type: 'eceran', badge: null },
+        { name: 'Mythical Honor (25-49★)', price: 20000, type: 'eceran', badge: null },
+        { name: 'Mythical Glory (50+★)', price: 30000, type: 'eceran', badge: 'Pro' },
+        { name: 'Paket Epic V → Legend V', price: 145000, type: 'paket', badge: 'Hemat' },
+        { name: 'Paket Legend V → Mythic', price: 195000, type: 'paket', badge: 'Terlaris' },
+        { name: 'Paket Grading 10 Match', price: 140000, type: 'paket', badge: 'Garansi 8W' }
+      ],
+      currentInvoice: {
+        orderId: 'TRX-20261128-0042',
+        game: 'Mobile Legends: Bang Bang',
+        target: '12345678 (2001) REXAR_GamerPro',
+        item: '257 Diamonds',
+        payment: 'QRIS Instan',
+        total: 63800
+      },
+      topupItems: [
+        { name: '86 Diamonds', price: 21300, type: 'populer', badge: null },
+        { name: '172 Diamonds', price: 42600, type: 'populer', badge: null },
+        { name: '257 Diamonds', price: 63800, type: 'populer', badge: 'Populer', active: true },
+        { name: 'Weekly Diamond Pass', price: 28500, type: 'pass', badge: 'Hemat' },
+        { name: '344 Diamonds', price: 85000, type: 'all', badge: null },
+        { name: '429 Diamonds', price: 106500, type: 'all', badge: null },
+        { name: '514 Diamonds', price: 127800, type: 'all', badge: null },
+        { name: '706 Diamonds', price: 171000, type: 'populer', badge: 'Terlaris' },
+        { name: 'Twilight Pass MLBB', price: 145000, type: 'pass', badge: 'Pass' },
+      ],
+      paymentChannels: [
+        { name: 'QRIS Instan', sub: 'BCA, GoPay, OVO, Dana, ShopeePay', icon: 'fa-qrcode', fee: 0, active: true },
+        { name: 'DANA E-Wallet', sub: 'Bebas Biaya Admin', icon: 'fa-wallet', fee: 0 },
+        { name: 'GoPay / ShopeePay', sub: 'Verifikasi Otomatis', icon: 'fa-mobile-screen-button', fee: 0 },
+        { name: 'BCA Virtual Account', sub: 'Biaya Layanan Rp 1.000', icon: 'fa-building-columns', fee: 1000 },
+        { name: 'Mandiri Virtual Account', sub: 'Biaya Layanan Rp 1.000', icon: 'fa-building-columns', fee: 1000 }
+      ],
+      accounts: [
+        {
+          id: '#RX-2082', game: 'Mobile Legends', gameCode: 'MLBB',
+          title: '[MLBB] SULTAN 428 SKIN | 3 COLLECTOR | KOF CHOU | ALL UNBIND',
+          hero: 124, skin: 428, wr: '68.4%', tier: 'Immortal', tierFull: 'Mythical Immortal 112★',
+          bind: 'Monsep (Moonton Sepaket) Email Pertama Siap Ganti',
+          price: 1850000, status: 'READY'
+        },
+        {
+          id: '#RX-2085', game: 'Mobile Legends', gameCode: 'MLBB',
+          title: '[MLBB] AKUN KOF SERIES | WINRATE 72% | ALL UNBIND',
+          hero: 110, skin: 210, wr: '72.1%', tier: 'Mythic', tierFull: 'Mythic 45 Stars',
+          bind: 'All Unbind Pihak Ketiga • Akun Pribadi',
+          price: 750000, status: 'READY'
+        },
+        {
+          id: '#RX-2090', game: 'Free Fire', gameCode: 'FF',
+          title: '[FF] AKUN OLD S2 BUNDLE BANDIT | SG OPM | EMOTE LENGKAP',
+          hero: 45, skin: 320, wr: 'KD 4.8', tier: 'Master', tierFull: 'Rank Master',
+          bind: 'Login FB Diberikan Sepaket • No Minus',
+          price: 850000, status: 'READY'
+        },
+        {
+          id: '#RX-2077', game: 'Mobile Legends', gameCode: 'MLBB',
+          title: '[MLBB] AKUN COLLECTOR NANA & CHOU IORI YAGAMI',
+          hero: 118, skin: 310, wr: '64.2%', tier: 'Glory', tierFull: 'Mythical Glory',
+          bind: 'Moonton Sepaket Email Kosong',
+          price: 1200000, status: 'SOLD'
+        },
+        {
+          id: '#RX-2074', game: 'Mobile Legends', gameCode: 'MLBB',
+          title: '[MLBB] AKUN SMURF MYTHIC HERO LENGKAP + SKIN EPIC',
+          hero: 115, skin: 140, wr: '61.5%', tier: 'Mythic', tierFull: 'Mythic 20 Stars',
+          bind: 'All Unbind No Minus',
+          price: 320000, status: 'READY'
+        },
+        {
+          id: '#RX-2070', game: 'PUBG Mobile', gameCode: 'PUBG',
+          title: '[PUBG] AKUN M4 GLACIER LV 4 KILL MESSAGE + BAPE SET',
+          hero: 10, skin: 180, wr: 'KD 5.2', tier: 'Glory', tierFull: 'Ace Dominator',
+          bind: 'Twitter Kosong (Google Play Only)',
+          price: 2100000, status: 'SOLD'
+        }
+      ],
+      orders: [
+        {
+          id: 'TRX-20261128-0042', customer: 'Desta Erlangga', phone: '081234567890',
+          item: 'MLBB: 257 Diamonds', target: '12345678 (Zone 2001) REXAR_GamerPro',
+          total: 63800, payment: 'QRIS Instan', proofCode: 'DANA-9928172918', status: 'PENDING'
+        },
+        {
+          id: 'TRX-20261128-0041', customer: 'Iqbal Viandra', phone: '085712345678',
+          item: 'Sultan 428 Skin All Unbind (#RX-2082)', target: 'Akun #RX-2082 (MLBB)',
+          total: 1850000, payment: 'Transfer Rekber BCA', proofCode: 'BCA-77162810', status: 'PENDING'
+        },
+        {
+          id: 'TRX-20261128-0043', customer: 'Wahyu Kurnia', phone: '089612345678',
+          item: 'MLBB: 172 Diamonds', target: '87654321 (Zone 2002)',
+          total: 42600, payment: 'GoPay', proofCode: 'GOPAY-8819203', status: 'PENDING'
+        }
+      ],
+      selectedAccDetail: null,
+      currentUser: null,
+      users: [
+        { username: 'admin', pass: 'admin123', name: 'Admin Reza', role: 'ADMIN' },
+        { username: 'owner', pass: 'owner123', name: 'Owner REXAR', role: 'OWNER' },
+        { username: 'desta', pass: '123456', name: 'Desta Erlangga', role: 'MEMBER' }
+      ]
+    };
+
+    function goToAdmin() {
+      let u = null;
+      try { u = JSON.parse(localStorage.getItem('rexar_current_user')); } catch (e) { }
+      if (!u || (u.role !== 'ADMIN' && u.role !== 'OWNER')) {
+        window.location.href = 'login.html?redirect=admin';
+        return;
+      }
+      window.location.href = 'admin.html';
+    }
+
+    function navigateTo(viewId) {
+      STORE.activeTab = viewId;
+      ['topup', 'joki', 'jbakun', 'invoice'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`nav-btn-${v}`);
+        const mob = document.getElementById(`mob-${v}`);
+        if (v === viewId) {
+          el.classList.remove('hidden');
+          if (btn) btn.className = 'px-4 py-2 rounded-lg transition-colors flex items-center bg-surface-inner text-accent-400 border border-surface-border';
+          if (mob) mob.className = 'text-accent-500 font-semibold';
+        } else {
+          el.classList.add('hidden');
+          if (btn) btn.className = 'px-4 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-inner transition-colors flex items-center';
+          if (mob) mob.className = 'text-zinc-400 hover:text-white';
+        }
+      });
+
+      if (viewId === 'topup') { showTopupCatalog(); }
+      if (viewId === 'joki') { renderJokiGrid(); renderJokiPayments(); updateJokiBox(); }
+      if (viewId === 'jbakun') renderAccounts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startJokiOrder() {
+      const el = document.getElementById('jk-email');
+      if (!el) return;
+      if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => el.focus({ preventScroll: true }), 450);
+    }
+
+    function scrollToAccounts() {
+      const el = document.getElementById('accounts-grid');
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // GAME CATALOG CARDS LOGIC
+    function renderGameCatalog() {
+      const grid = document.getElementById('game-catalog-grid');
+      if (!grid) return;
+      const query = (document.getElementById('catalog-search').value || '').toLowerCase();
+      const cat = STORE.catalogFilter;
+
+      const list = STORE.gamesCatalog.filter(g => {
+        if (cat !== 'all' && g.category !== cat) return false;
+        if (query && !g.name.toLowerCase().includes(query) && !g.publisher.toLowerCase().includes(query) && !g.code.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-span-full py-10 text-center text-zinc-500 text-xs">Game tidak ditemukan.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(g => `
+        <div onclick="selectGameFromCatalog('${g.id}')" class="group relative rounded-xl border border-surface-border hover:border-accent-500/70 cursor-pointer overflow-hidden bg-surface-card transition-colors">
+          <div class="relative aspect-[4/5]">
+            ${g.image
+          ? `<img src="${g.image}" alt="${g.name}" loading="lazy" class="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">`
+          : `<div class="absolute inset-0 bg-gradient-to-br from-surface-inner via-surface-card to-zinc-900 flex flex-col items-center justify-center">
+                   <i class="fa-solid ${g.icon} text-3xl text-accent-500 mb-2"></i>
+                   <span class="text-xs font-extrabold tracking-widest text-zinc-300">${g.code}</span>
+                 </div>`}
+            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent"></div>
+
+            ${g.image ? `<span class="absolute top-2.5 left-2.5 text-[9px] font-extrabold tracking-widest text-white/90 bg-black/45 backdrop-blur px-2 py-0.5 rounded border border-white/10">${g.code}</span>` : ''}
+            ${g.badge ? `<span class="absolute top-2.5 right-2.5 z-10 bg-accent-500 text-zinc-950 text-[9px] font-bold px-2 py-0.5 rounded uppercase">${g.badge}</span>` : ''}
+
+            <div class="absolute inset-x-0 bottom-0 p-3.5">
+              <div class="text-sm font-bold text-white group-hover:text-accent-400 transition-colors leading-snug">${g.name}</div>
+              <div class="text-[11px] text-zinc-300/80 mt-0.5">${g.publisher}</div>
+              <div class="pt-2.5 mt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+                <span class="text-emerald-400 font-medium"><i class="fa-solid fa-bolt mr-1"></i>Instan</span>
+                <span class="text-accent-400 font-semibold group-hover:translate-x-0.5 transition-transform">Top Up →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterGameCatalog(cat) {
+      STORE.catalogFilter = cat;
+      ['all', 'moba', 'fps', 'rpg'].forEach(c => {
+        const btn = document.getElementById(`cat-btn-${c}`);
+        if (btn) {
+          btn.className = c === cat
+            ? 'px-4 py-2 rounded-lg bg-accent-500 text-zinc-950 font-bold whitespace-nowrap'
+            : 'px-4 py-2 rounded-lg bg-surface-card border border-surface-border text-zinc-400 hover:text-white font-medium whitespace-nowrap';
+        }
+      });
+      renderGameCatalog();
+    }
+
+    function showTopupCatalog() {
+      document.getElementById('topup-catalog-view').classList.remove('hidden');
+      document.getElementById('topup-detail-view').classList.add('hidden');
+      renderGameCatalog();
+    }
+
+    function selectGameFromCatalog(gameId) {
+      const game = STORE.gamesCatalog.find(g => g.id === gameId);
+      if (!game) return;
+      STORE.activeGame = game;
+      STORE.topupItems = game.items;
+      const defaultItem = game.items[0];
+      STORE.selectedTopup.item = defaultItem.name;
+      STORE.selectedTopup.price = defaultItem.price;
+      STORE.selectedTopup.discount = 0;
+      document.getElementById('box-discount-row').classList.add('hidden');
+
+      // Update Header
+      document.getElementById('det-game-code').innerText = game.code;
+      document.getElementById('det-game-icon').className = `fa-solid ${game.icon} text-zinc-300 text-lg mt-0.5`;
+      const detImg = document.getElementById('det-game-img');
+      const detFallback = document.getElementById('det-game-fallback');
+      if (game.image) {
+        detImg.src = game.image;
+        detImg.alt = game.name;
+        detImg.classList.remove('hidden');
+        detFallback.classList.add('hidden');
+      } else {
+        detImg.removeAttribute('src');
+        detImg.classList.add('hidden');
+        detFallback.classList.remove('hidden');
+      }
+      document.getElementById('det-game-name').innerText = game.name;
+      document.getElementById('det-game-pub').innerText = game.publisher;
+      document.getElementById('det-game-desc').innerText = game.desc;
+      document.getElementById('tu-id-guide-text').innerText = game.guide;
+
+      // Update Input Fields
+      document.getElementById('tu-uid-label').innerText = game.uidLabel;
+      document.getElementById('tu-user-id').placeholder = `Contoh: ${game.uidPlaceholder}`;
+      document.getElementById('tu-user-id').value = game.uidPlaceholder;
+      if (game.hasZone) {
+        document.getElementById('tu-zone-col').classList.remove('hidden');
+        document.getElementById('tu-uid-col').className = 'sm:col-span-6 space-y-1.5';
+        document.getElementById('tu-zone-label').innerText = game.zoneLabel;
+        document.getElementById('tu-zone-id').placeholder = `(${game.zonePlaceholder})`;
+        document.getElementById('tu-zone-id').value = game.zonePlaceholder;
+      } else {
+        document.getElementById('tu-zone-col').classList.add('hidden');
+        document.getElementById('tu-uid-col').className = 'sm:col-span-9 space-y-1.5';
+        document.getElementById('tu-zone-id').value = '';
+      }
+
+      document.getElementById('topup-catalog-view').classList.add('hidden');
+      document.getElementById('topup-detail-view').classList.remove('hidden');
+
+      renderTopupGrid();
+      renderPaymentMethods();
+      updateCheckoutBox();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleIdGuide() {
+      document.getElementById('tu-id-guide').classList.toggle('hidden');
+    }
+
+    function verifyIdOnline() {
+      const uid = document.getElementById('tu-user-id').value.trim();
+      const zid = document.getElementById('tu-zone-id').value.trim();
+      const needZone = STORE.activeGame ? STORE.activeGame.hasZone : true;
+      if (!uid || (needZone && !zid)) {
+        showToast('Masukkan ID akun game Anda!', 'error');
+        return;
+      }
+      const pub = STORE.activeGame ? STORE.activeGame.publisher : 'Moonton';
+      showToast(`Memverifikasi ID ke server ${pub}...`, 'info');
+      setTimeout(() => {
+        document.getElementById('tu-nick-label').innerText = 'REXAR_GamerPro';
+        document.getElementById('tu-nick-box').classList.remove('hidden');
+        showToast('Akun Terverifikasi: REXAR_GamerPro', 'success');
+      }, 400);
+    }
+
+    function renderTopupGrid(filter = 'all') {
+      const grid = document.getElementById('topup-items-grid');
+      grid.innerHTML = STORE.topupItems.map(item => {
+        if (filter !== 'all' && item.type !== filter && filter !== 'populer') return '';
+        if (filter === 'populer' && !item.badge) return '';
+        const isSel = item.name === STORE.selectedTopup.item;
+
+        return `
+          <div onclick="selectTopupItem('${item.name}', ${item.price})" class="p-3.5 rounded-lg border cursor-pointer transition-colors flex flex-col justify-between h-28 relative ${isSel ? 'active-card border-accent-500' : 'bg-surface-inner border-surface-border hover:border-surface-borderHover'}">
+            ${item.badge ? `<span class="absolute -top-2 right-2 bg-accent-500 text-zinc-950 text-[9px] font-bold px-2 py-0.5 rounded uppercase">${item.badge}</span>` : ''}
+            <div class="flex items-start justify-between">
+              <i class="fa-solid fa-gem text-accent-400 text-base"></i>
+              ${isSel ? '<i class="fa-solid fa-circle-check text-accent-500 text-xs"></i>' : ''}
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white">${item.name}</div>
+              <div class="text-xs font-mono font-bold text-accent-400">Rp ${item.price.toLocaleString('id-ID')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectTopupItem(name, price) {
+      STORE.selectedTopup.item = name;
+      STORE.selectedTopup.price = price;
+      renderTopupGrid();
+      renderPaymentMethods();
+      updateCheckoutBox();
+    }
+
+    function renderPaymentMethods() {
+      const list = document.getElementById('payment-methods-list');
+      list.innerHTML = STORE.paymentChannels.map(pay => {
+        const isSel = pay.name === STORE.selectedTopup.payment;
+        const total = STORE.selectedTopup.price + pay.fee;
+
+        return `
+          <div onclick="selectPaymentMethod('${pay.name}', ${pay.fee})" class="p-3 rounded-lg border cursor-pointer transition-colors flex items-center justify-between ${isSel ? 'active-card border-accent-500' : 'bg-surface-inner border-surface-border hover:border-surface-borderHover'}">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-md bg-surface-card flex items-center justify-center text-zinc-300 text-sm border border-surface-border">
+                <i class="fa-solid ${pay.icon}"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">${pay.name}</div>
+                <div class="text-[10px] text-zinc-400">${pay.sub}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold font-mono text-accent-400">Rp ${total.toLocaleString('id-ID')}</div>
+              ${isSel ? '<i class="fa-solid fa-circle-check text-accent-500 text-[10px]"></i>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPaymentMethod(name, fee) {
+      STORE.selectedTopup.payment = name;
+      STORE.selectedTopup.fee = fee;
+      renderPaymentMethods();
+      updateCheckoutBox();
+    }
+
+    function updateCheckoutBox() {
+      const finalPrice = STORE.selectedTopup.price + STORE.selectedTopup.fee - STORE.selectedTopup.discount;
+      document.getElementById('box-item-name').innerText = STORE.selectedTopup.item;
+      document.getElementById('box-pay-name').innerText = STORE.selectedTopup.payment;
+      document.getElementById('box-total-price').innerText = `Rp ${finalPrice.toLocaleString('id-ID')}`;
+    }
+
+    function filterTopupCards(type) {
+      ['all', 'populer', 'pass'].forEach(t => {
+        const btn = document.getElementById(`tab-card-${t}`);
+        if (t === type) {
+          btn.className = 'px-3 py-1 rounded bg-accent-500 text-zinc-950 font-bold';
+        } else {
+          btn.className = 'px-3 py-1 rounded text-zinc-400 hover:text-white font-medium';
+        }
+      });
+      renderTopupGrid(type);
+    }
+
+    function applyVoucher() {
+      const v = document.getElementById('tu-promo').value.trim().toUpperCase();
+      if (v === 'REXAR2K') {
+        STORE.selectedTopup.discount = 2000;
+        document.getElementById('box-discount-row').classList.remove('hidden');
+        showToast('Voucher REXAR2K berhasil digunakan! Potongan Rp 2.000.', 'success');
+        updateCheckoutBox();
+      } else {
+        showToast('Kode voucher tidak valid.', 'error');
+      }
+    }
+
+    function openTopupCheckout() {
+      const phone = document.getElementById('tu-phone').value.trim();
+      const uid = document.getElementById('tu-user-id').value.trim();
+      const zid = document.getElementById('tu-zone-id').value.trim();
+      if (!phone || !uid) {
+        showToast('ID Akun dan Nomor WhatsApp wajib diisi!', 'error');
+        return;
+      }
+      const gameName = STORE.activeGame ? STORE.activeGame.name : 'Mobile Legends: Bang Bang';
+      const gameCode = STORE.activeGame ? STORE.activeGame.code : 'MLBB';
+      const targetStr = zid ? `${uid} (${zid}) REXAR_GamerPro` : `${uid} (REXAR_GamerPro)`;
+      const newId = `TRX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(new Date().getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const total = STORE.selectedTopup.price + STORE.selectedTopup.fee - STORE.selectedTopup.discount;
+
+      STORE.currentInvoice = {
+        orderId: newId,
+        game: gameName,
+        target: targetStr,
+        item: STORE.selectedTopup.item,
+        payment: STORE.selectedTopup.payment,
+        total: total
+      };
+
+      STORE.orders.unshift({
+        id: newId,
+        customer: STORE.currentUser ? STORE.currentUser.name : 'Pelanggan Storefront',
+        phone: phone,
+        item: `${gameCode}: ${STORE.selectedTopup.item}`,
+        target: targetStr,
+        total: total,
+        payment: STORE.selectedTopup.payment,
+        proofCode: '',
+        status: 'PENDING'
+      });
+
+      document.getElementById('inv-code').innerText = newId;
+      document.getElementById('inv-lbl-game').innerText = gameName;
+      document.getElementById('inv-lbl-item').innerText = STORE.selectedTopup.item;
+      document.getElementById('inv-lbl-target').innerText = targetStr;
+      document.getElementById('inv-lbl-pay').innerText = STORE.selectedTopup.payment;
+      document.getElementById('inv-lbl-amount').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+      document.getElementById('inv-badge').innerText = 'Menunggu Pembayaran';
+
+      showToast(`Pesanan ${newId} berhasil dibuat!`, 'success');
+      navigateTo('invoice');
+    }
+
+    function submitProofOnline() {
+      const code = document.getElementById('inv-input-proof').value.trim();
+      if (!code) {
+        showToast('Masukkan nomor ID referensi pembayaran!', 'error');
+        return;
+      }
+      document.getElementById('inv-badge').innerText = 'Menunggu Verifikasi';
+      showToast('Bukti transfer terkirim! Admin sedang memverifikasi pesanan Anda.', 'success');
+    }
+
+    // MARKETPLACE JB AKUN
+    function renderAccounts() {
+      const grid = document.getElementById('accounts-grid');
+      const search = document.getElementById('af-search').value.toLowerCase();
+      const game = document.getElementById('af-game').value;
+      const rank = document.getElementById('af-rank').value;
+      const bind = document.getElementById('af-bind').value;
+      const status = document.getElementById('af-status').value;
+
+      const filtered = STORE.accounts.filter(a => {
+        if (search && !a.title.toLowerCase().includes(search) && !a.id.toLowerCase().includes(search)) return false;
+        if (game !== 'all' && a.gameCode !== game) return false;
+        if (rank !== 'all' && a.tier !== rank) return false;
+        if (bind !== 'all' && !a.bind.includes(bind)) return false;
+        if (status !== 'all' && a.status !== status) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-full py-12 text-center text-zinc-500 text-xs">Tidak ada akun yang sesuai dengan filter.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => {
+        const isReady = a.status === 'READY';
+        return `
+          <div class="bg-surface-card border border-surface-border rounded-xl p-4 flex flex-col justify-between transition-colors hover:border-surface-borderHover">
+            <div class="h-44 bg-surface-inner rounded-lg relative overflow-hidden flex flex-col items-center justify-center p-3 border border-surface-border">
+              <div class="w-12 h-12 rounded-lg bg-surface-card border border-surface-border flex items-center justify-center text-accent-500 text-xl mb-1.5">
+                <i class="fa-solid fa-gamepad"></i>
+              </div>
+              <span class="text-xs font-bold text-white">${a.game}</span>
+              <span class="text-[10px] text-zinc-400 font-mono">${a.id}</span>
+
+              <div class="absolute top-2.5 left-2.5 flex flex-col gap-1">
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded ${isReady ? 'bg-emerald-600 text-white' : 'bg-zinc-700 text-zinc-400'}">
+                  ${isReady ? 'READY' : 'SOLD'}
+                </span>
+                <span class="text-[8px] bg-surface-card text-accent-400 border border-surface-border px-1.5 py-0.5 rounded font-bold">Anti-HB 30 Hari</span>
+              </div>
+            </div>
+
+            <div class="pt-3 space-y-2 flex-1 flex flex-col justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-white leading-snug line-clamp-2">${a.title}</h4>
+                
+                <div class="grid grid-cols-4 gap-1 mt-2.5 text-center text-[10px]">
+                  <div class="bg-surface-inner p-1.5 rounded border border-surface-border">
+                    <span class="text-zinc-500 block">Hero</span>
+                    <span class="font-bold text-white">${a.hero}</span>
+                  </div>
+                  <div class="bg-surface-inner p-1.5 rounded border border-surface-border">
+                    <span class="text-zinc-500 block">Skin</span>
+                    <span class="font-bold text-white">${a.skin}</span>
+                  </div>
+                  <div class="bg-surface-inner p-1.5 rounded border border-surface-border">
+                    <span class="text-zinc-500 block">WR</span>
+                    <span class="font-bold text-zinc-200 font-mono">${a.wr}</span>
+                  </div>
+                  <div class="bg-surface-inner p-1.5 rounded border border-surface-border">
+                    <span class="text-zinc-500 block">Rank</span>
+                    <span class="font-bold text-accent-400">${a.tier}</span>
+                  </div>
+                </div>
+
+                <div class="mt-2.5 text-[11px] text-zinc-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-lock text-emerald-400 text-xs"></i>
+                  <span class="truncate">${a.bind}</span>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-surface-border flex items-center justify-between mt-2">
+                <div>
+                  <span class="text-[10px] text-zinc-500 block">Harga</span>
+                  <span class="text-base font-bold text-accent-400 font-mono">Rp ${a.price.toLocaleString('id-ID')}</span>
+                </div>
+
+                <button onclick="openModalAccount('${a.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${isReady ? 'bg-accent-500 hover:bg-accent-400 text-zinc-950' : 'bg-surface-inner text-zinc-500 cursor-not-allowed'}">
+                  ${isReady ? 'Detail Akun' : 'Terjual'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetAccountFilters() {
+      document.getElementById('af-search').value = '';
+      document.getElementById('af-game').value = 'all';
+      document.getElementById('af-rank').value = 'all';
+      document.getElementById('af-bind').value = 'all';
+      document.getElementById('af-status').value = 'all';
+      renderAccounts();
+    }
+
+    function openModalAccount(id) {
+      const a = STORE.accounts.find(x => x.id === id);
+      if (!a) return;
+      STORE.selectedAccDetail = a;
+
+      document.getElementById('m-acc-code').innerText = a.id;
+      document.getElementById('m-acc-status').innerText = a.status;
+      document.getElementById('m-acc-title').innerText = a.title;
+      document.getElementById('m-acc-price').innerText = `Rp ${a.price.toLocaleString('id-ID')}`;
+      document.getElementById('m-acc-stats').innerText = `${a.hero} Hero / ${a.skin} Skin`;
+      document.getElementById('m-acc-tier').innerText = `${a.tierFull} (${a.wr})`;
+
+      document.getElementById('modal-account').classList.remove('hidden');
+    }
+
+    function closeModalAccount() {
+      document.getElementById('modal-account').classList.add('hidden');
+    }
+
+    function setGallery(label) {
+      document.getElementById('m-gallery-label').innerText = label;
+      showToast(`Tangkapan layar: ${label}`, 'info');
+    }
+
+    function checkoutAccountRekber() {
+      const a = STORE.selectedAccDetail;
+      if (!a || a.status !== 'READY') return;
+      closeModalAccount();
+
+      const newId = `TRX-ACC-${Math.floor(1000 + Math.random() * 9000)}`;
+      STORE.currentInvoice = {
+        orderId: newId,
+        game: a.game,
+        target: `${a.id} - ${a.title}`,
+        item: `Beli Akun Game #${a.id}`,
+        payment: 'Transfer Rekber BCA',
+        total: a.price
+      };
+
+      STORE.orders.unshift({
+        id: newId,
+        customer: document.getElementById('m-buyer-name').value || 'Desta Erlangga',
+        phone: document.getElementById('m-buyer-phone').value || '081234567890',
+        item: a.title,
+        target: a.id,
+        total: a.price,
+        payment: 'Transfer Rekber BCA',
+        proofCode: '',
+        status: 'PENDING'
+      });
+
+      document.getElementById('inv-code').innerText = newId;
+      document.getElementById('inv-lbl-game').innerText = a.game;
+      document.getElementById('inv-lbl-item').innerText = 'Jual Beli Akun Bergaransi';
+      document.getElementById('inv-lbl-target').innerText = a.id;
+      document.getElementById('inv-lbl-pay').innerText = 'Transfer Rekber BCA';
+      document.getElementById('inv-lbl-amount').innerText = `Rp ${a.price.toLocaleString('id-ID')}`;
+
+      showToast(`Pesanan akun ${a.id} berhasil dibuat!`, 'success');
+      navigateTo('invoice');
+    }
+
+    function openModalTitip() {
+      document.getElementById('modal-titip').classList.remove('hidden');
+    }
+    function closeModalTitip() {
+      document.getElementById('modal-titip').classList.add('hidden');
+    }
+    function submitTitipOnline() {
+      const title = document.getElementById('tj-inp-title').value;
+      const price = document.getElementById('tj-inp-price').value;
+      if (!title || !price) {
+        showToast('Lengkapi judul akun dan harga!', 'error');
+        return;
+      }
+      closeModalTitip();
+      showToast('Data akun terkirim! Admin akan menghubungi nomor WA Anda.', 'success');
+    }
+
+    function showToast(msg, type = 'info') {
+      const shelf = document.getElementById('toast-shelf');
+      const toast = document.createElement('div');
+
+      const theme = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-red-600 text-white border-red-400',
+        info: 'bg-surface-card text-white border-accent-500'
+      };
+
+      toast.className = `${theme[type] || theme.info} border px-4 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 translate-y-3 opacity-0 pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-exclamation' : 'fa-bell')}"></i><span>${msg}</span>`;
+
+      shelf.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    let secs = 15 * 60;
+    setInterval(() => {
+      if (secs > 0) {
+        secs--;
+        const m = Math.floor(secs / 60);
+        const s = secs % 60;
+        const el = document.getElementById('inv-timer');
+        if (el) el.innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+    }, 1000);
+
+    // JASA JOKI LOGIC
+    function toggleJokiPass() {
+      const inp = document.getElementById('jk-password');
+      const icon = document.getElementById('jk-eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+      }
+    }
+
+    function renderJokiGrid(filter = 'all') {
+      const grid = document.getElementById('joki-items-grid');
+      if (!grid) return;
+      grid.innerHTML = STORE.jokiItems.map(item => {
+        if (filter !== 'all' && item.type !== filter) return '';
+        const isSel = item.name === STORE.selectedJoki.item;
+        const unitLabel = item.type === 'eceran' ? '/ Bintang' : 'Paket';
+
+        return `
+          <div onclick="selectJokiItem('${item.name}', ${item.price}, '${item.type}')" class="p-3.5 rounded-lg border cursor-pointer transition-colors flex flex-col justify-between h-28 relative ${isSel ? 'active-card border-accent-500' : 'bg-surface-inner border-surface-border hover:border-surface-borderHover'}">
+            ${item.badge ? `<span class="absolute -top-2 right-2 bg-accent-500 text-zinc-950 text-[9px] font-bold px-2 py-0.5 rounded uppercase">${item.badge}</span>` : ''}
+            <div class="flex items-start justify-between">
+              <i class="fa-solid fa-trophy text-accent-400 text-base"></i>
+              ${isSel ? '<i class="fa-solid fa-circle-check text-accent-500 text-xs"></i>' : ''}
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white leading-tight">${item.name}</div>
+              <div class="text-xs font-mono font-bold text-accent-400 mt-1">Rp ${item.price.toLocaleString('id-ID')} <span class="text-[9px] text-zinc-400 font-sans font-normal">${unitLabel}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterJokiCards(type) {
+      ['all', 'eceran', 'paket'].forEach(t => {
+        const btn = document.getElementById(`tab-joki-${t}`);
+        if (btn) {
+          btn.className = t === type
+            ? 'px-3 py-1 rounded bg-accent-500 text-zinc-950 font-bold'
+            : 'px-3 py-1 rounded text-zinc-400 hover:text-white font-medium';
+        }
+      });
+      renderJokiGrid(type);
+    }
+
+    function selectJokiItem(name, price, type) {
+      STORE.selectedJoki.item = name;
+      STORE.selectedJoki.price = price;
+      STORE.selectedJoki.type = type;
+      if (type === 'paket') {
+        STORE.selectedJoki.qty = 1;
+        document.getElementById('joki-qty-container').classList.add('hidden');
+      } else {
+        if (STORE.selectedJoki.qty < 1) STORE.selectedJoki.qty = 5;
+        document.getElementById('joki-qty-container').classList.remove('hidden');
+      }
+      document.getElementById('jk-qty-val').innerText = STORE.selectedJoki.qty;
+      renderJokiGrid();
+      renderJokiPayments();
+      updateJokiBox();
+    }
+
+    function changeJokiQty(delta) {
+      const next = STORE.selectedJoki.qty + delta;
+      if (next >= 1 && next <= 50) {
+        STORE.selectedJoki.qty = next;
+        document.getElementById('jk-qty-val').innerText = next;
+        renderJokiPayments();
+        updateJokiBox();
+      }
+    }
+
+    function renderJokiPayments() {
+      const list = document.getElementById('joki-payment-list');
+      if (!list) return;
+      const baseTotal = STORE.selectedJoki.price * (STORE.selectedJoki.type === 'eceran' ? STORE.selectedJoki.qty : 1);
+      list.innerHTML = STORE.paymentChannels.map(pay => {
+        const isSel = pay.name === STORE.selectedJoki.payment;
+        const total = baseTotal + pay.fee;
+        return `
+          <div onclick="selectJokiPayment('${pay.name}', ${pay.fee})" class="p-3 rounded-lg border cursor-pointer transition-colors flex items-center justify-between ${isSel ? 'active-card border-accent-500' : 'bg-surface-inner border-surface-border hover:border-surface-borderHover'}">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-md bg-surface-card flex items-center justify-center text-zinc-300 text-sm border border-surface-border">
+                <i class="fa-solid ${pay.icon}"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">${pay.name}</div>
+                <div class="text-[10px] text-zinc-400">${pay.sub}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold font-mono text-accent-400">Rp ${total.toLocaleString('id-ID')}</div>
+              ${isSel ? '<i class="fa-solid fa-circle-check text-accent-500 text-[10px]"></i>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectJokiPayment(name, fee) {
+      STORE.selectedJoki.payment = name;
+      STORE.selectedJoki.fee = fee;
+      renderJokiPayments();
+      updateJokiBox();
+    }
+
+    function updateJokiBox() {
+      const qty = STORE.selectedJoki.type === 'eceran' ? STORE.selectedJoki.qty : 1;
+      const total = (STORE.selectedJoki.price * qty) + STORE.selectedJoki.fee;
+      document.getElementById('jk-box-item').innerText = STORE.selectedJoki.item;
+      document.getElementById('jk-box-qty').innerText = STORE.selectedJoki.type === 'eceran' ? `${qty} Bintang` : '1 Paket';
+      document.getElementById('jk-box-pay').innerText = STORE.selectedJoki.payment;
+      document.getElementById('jk-box-total').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+    }
+
+    function checkoutJokiOrder() {
+      const email = document.getElementById('jk-email').value.trim();
+      const pass = document.getElementById('jk-password').value.trim();
+      const phone = document.getElementById('jk-phone').value.trim();
+      const via = document.getElementById('jk-login-via').value;
+      const uid = document.getElementById('jk-userid').value.trim();
+      const heroes = document.getElementById('jk-heroes').value.trim() || 'Bebas (Meta)';
+
+      if (!email || !pass || !phone) {
+        showToast('Lengkapi Email/Username, Password akun, dan Nomor WhatsApp!', 'error');
+        return;
+      }
+
+      const qty = STORE.selectedJoki.type === 'eceran' ? STORE.selectedJoki.qty : 1;
+      const total = (STORE.selectedJoki.price * qty) + STORE.selectedJoki.fee;
+      const newId = `TRX-JOKI-${Math.floor(1000 + Math.random() * 9000)}`;
+      const itemText = STORE.selectedJoki.type === 'eceran' ? `${STORE.selectedJoki.item} x${qty}★` : STORE.selectedJoki.item;
+
+      STORE.currentInvoice = {
+        orderId: newId,
+        game: 'Mobile Legends (Jasa Joki)',
+        target: `${uid} | Via ${via} (${email}) | Hero: ${heroes}`,
+        item: itemText,
+        payment: STORE.selectedJoki.payment,
+        total: total
+      };
+
+      STORE.orders.unshift({
+        id: newId,
+        customer: `Order Joki (${phone})`,
+        phone: phone,
+        item: itemText,
+        target: `${via}: ${email} | Req: ${heroes}`,
+        total: total,
+        payment: STORE.selectedJoki.payment,
+        proofCode: '',
+        status: 'PENDING'
+      });
+
+      document.getElementById('inv-code').innerText = newId;
+      document.getElementById('inv-lbl-game').innerText = 'Jasa Joki Rank MLBB';
+      document.getElementById('inv-lbl-item').innerText = itemText;
+      document.getElementById('inv-lbl-target').innerText = `${via} (${email})`;
+      document.getElementById('inv-lbl-pay').innerText = STORE.selectedJoki.payment;
+      document.getElementById('inv-lbl-amount').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+      document.getElementById('inv-badge').innerText = 'Menunggu Pembayaran';
+
+      showToast(`Pesanan Joki ${newId} berhasil dibuat!`, 'success');
+      navigateTo('invoice');
+    }
+
+    // AUTHENTICATION & SESSION SYNC
+    function loadUserSession() {
+      const saved = localStorage.getItem('rexar_current_user');
+      if (saved) {
+        try {
+          STORE.currentUser = JSON.parse(saved);
+        } catch (e) {
+          STORE.currentUser = null;
+        }
+      }
+      updateAuthUI();
+    }
+
+    function logoutUser() {
+      const name = STORE.currentUser ? STORE.currentUser.name : '';
+      STORE.currentUser = null;
+      localStorage.removeItem('rexar_current_user');
+      updateAuthUI();
+      showToast(`Sesi ${name} telah berakhir (Logout).`, 'info');
+    }
+
+    function updateAuthUI() {
+      const btnLogin = document.getElementById('btn-header-login');
+      const chip = document.getElementById('header-user-chip');
+      if (STORE.currentUser) {
+        btnLogin.classList.add('hidden');
+        chip.classList.remove('hidden');
+        chip.classList.add('flex');
+        document.getElementById('header-user-name').innerText = STORE.currentUser.name;
+        document.getElementById('header-user-role').innerText = STORE.currentUser.role;
+      } else {
+        btnLogin.classList.remove('hidden');
+        chip.classList.add('hidden');
+        chip.classList.remove('flex');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserSession();
+      renderGameCatalog();
+      renderTopupGrid();
+      renderPaymentMethods();
+      updateCheckoutBox();
+      renderJokiGrid();
+      renderJokiPayments();
+      updateJokiBox();
+      renderAccounts();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'admin') goToAdmin();
+    });
+  </script>
+</body>
+
+</html>
