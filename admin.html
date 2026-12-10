@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Panel — REXAR STORE</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -903,6 +904,14 @@
               <label class="text-zinc-400 block mb-1">Jam Operasional</label>
               <input type="text" id="set-store-hours" placeholder="08.00 – 23.00 WIB" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
             </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">URL Instagram</label>
+              <input type="url" id="set-store-instagram" placeholder="https://instagram.com/username" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+            </div>
+            <div>
+              <label class="text-zinc-400 block mb-1">URL TikTok</label>
+              <input type="url" id="set-store-tiktok" placeholder="https://tiktok.com/@username" class="w-full bg-adm-inner border border-adm-line rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent-500">
+            </div>
           </div>
 
           <div>
@@ -1313,6 +1322,8 @@
       email: 'cs@rexarstore.id',
       address: 'Majalengka, Jawa Barat',
       hours: '08.00 – 23.00 WIB',
+      instagram: 'https://instagram.com',
+      tiktok: 'https://tiktok.com',
       announcement: 'Layanan Top Up Otomatis 24 Jam & Marketplace Akun Game Bergaransi Anti-HB',
       maintenance: false
     };
@@ -2381,6 +2392,8 @@
       set('set-store-email', s.email);
       set('set-store-address', s.address);
       set('set-store-hours', s.hours);
+      set('set-store-instagram', s.instagram);
+      set('set-store-tiktok', s.tiktok);
       set('set-store-announcement', s.announcement);
       const maintenance = document.getElementById('set-store-maintenance');
       if (maintenance) maintenance.checked = !!s.maintenance;
@@ -2395,6 +2408,8 @@
         email: document.getElementById('set-store-email').value.trim(),
         address: document.getElementById('set-store-address').value.trim(),
         hours: document.getElementById('set-store-hours').value.trim(),
+        instagram: document.getElementById('set-store-instagram').value.trim(),
+        tiktok: document.getElementById('set-store-tiktok').value.trim(),
         announcement: document.getElementById('set-store-announcement').value.trim(),
         maintenance: document.getElementById('set-store-maintenance').checked
       };

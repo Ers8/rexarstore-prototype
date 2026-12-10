@@ -8,6 +8,8 @@ aksen warna emas.
 > pengguna) disimpan di `localStorage` browser, belum terhubung ke backend atau
 > payment gateway sungguhan.
 
+**Live demo:** https://rexar-store-web.vercel.app
+
 ## Fitur
 
 ### Halaman Pengguna (`index.html`)
@@ -50,6 +52,7 @@ rexar-store-web/
 ├── register.html     # Halaman daftar akun
 ├── admin.html        # Panel admin
 ├── store.js          # Data katalog default & helper localStorage
+├── favicon.svg       # Ikon situs
 └── assets/
     └── img/          # Banner & gambar game
 ```

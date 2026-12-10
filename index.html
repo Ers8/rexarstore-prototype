@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>REXAR STORE — Top Up Game & Jual Beli Akun Resmi</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -76,7 +77,7 @@
   <div
     class="bg-accent-500 text-zinc-950 text-xs py-1.5 px-4 text-center font-semibold flex items-center justify-center gap-2">
     <span class="bg-zinc-950 text-accent-400 text-[10px] uppercase font-bold px-2 py-0.5 rounded">Official</span>
-    <span>Layanan Top Up Otomatis 24 Jam & Marketplace Akun Game Bergaransi Anti-HB</span>
+    <span id="store-announcement">Layanan Top Up Otomatis 24 Jam & Marketplace Akun Game Bergaransi Anti-HB</span>
   </div>
 
   <!-- NAVIGATION HEADER -->
@@ -963,20 +964,20 @@
             resmi Anti-Hackback 30 hari.
           </p>
           <p class="text-xs text-zinc-500">
-            <i class="fa-solid fa-location-dot text-accent-500 mr-1.5"></i>Majalengka, Jawa Barat
+            <i class="fa-solid fa-location-dot text-accent-500 mr-1.5"></i><span id="store-address">Majalengka, Jawa Barat</span>
           </p>
           <div class="flex items-center gap-2 pt-1">
-            <a href="https://instagram.com" target="_blank"
+            <a id="store-ig" href="https://instagram.com" target="_blank" rel="noopener noreferrer"
               class="w-8 h-8 rounded-lg bg-surface-inner border border-surface-border hover:border-accent-500 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition-colors"
               aria-label="Instagram">
               <i class="fa-brands fa-instagram"></i>
             </a>
-            <a href="https://wa.me/6281234567890" target="_blank"
+            <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer"
               class="w-8 h-8 rounded-lg bg-surface-inner border border-surface-border hover:border-emerald-500 text-zinc-400 hover:text-emerald-400 flex items-center justify-center text-xs transition-colors"
               aria-label="WhatsApp">
               <i class="fa-brands fa-whatsapp"></i>
             </a>
-            <a href="https://tiktok.com" target="_blank"
+            <a id="store-tiktok" href="https://tiktok.com" target="_blank" rel="noopener noreferrer"
               class="w-8 h-8 rounded-lg bg-surface-inner border border-surface-border hover:border-accent-500 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition-colors"
               aria-label="TikTok">
               <i class="fa-brands fa-tiktok"></i>
@@ -1031,10 +1032,10 @@
           </div>
           <div class="pt-2">
             <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-1.5">Layanan Pelanggan</h4>
-            <p class="text-[11px] text-zinc-400">Buka Setiap Hari: 08.00 – 23.00 WIB</p>
-            <a href="https://wa.me/6281234567890" target="_blank"
+            <p class="text-[11px] text-zinc-400">Buka Setiap Hari: <span id="store-hours">08.00 – 23.00 WIB</span></p>
+            <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:underline mt-1">
-              <i class="fa-brands fa-whatsapp"></i> +62 812-3456-7890
+              <i class="fa-brands fa-whatsapp"></i> <span id="store-wa-text">+62 812-3456-7890</span>
             </a>
           </div>
         </div>
@@ -1469,6 +1470,8 @@
     }
 
     function navigateTo(viewId) {
+      const validViews = ['topup', 'joki', 'jbakun', 'invoice'];
+      if (!validViews.includes(viewId)) viewId = 'topup';
       STORE.activeTab = viewId;
       ['topup', 'joki', 'jbakun', 'invoice'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -1488,6 +1491,9 @@
       if (viewId === 'topup') { showTopupCatalog(); }
       if (viewId === 'joki') { renderJokiGrid(); renderJokiPayments(); updateJokiBox(); }
       if (viewId === 'jbakun') renderAccounts();
+      if (window.location.hash !== '#' + viewId) {
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#' + viewId);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2210,8 +2216,57 @@
       }
     }
 
+    // STORE SETTINGS & CONTACT LINKS
+    const DEFAULT_STORE_SETTINGS = {
+      whatsapp: '6281234567890',
+      address: 'Majalengka, Jawa Barat',
+      hours: '08.00 – 23.00 WIB',
+      instagram: 'https://instagram.com',
+      tiktok: 'https://tiktok.com',
+      announcement: 'Layanan Top Up Otomatis 24 Jam & Marketplace Akun Game Bergaransi Anti-HB'
+    };
+
+    function formatWaNumber(digits) {
+      const d = (digits || '').replace(/\D/g, '');
+      if (!d) return '+62 812-3456-7890';
+      const local = d.startsWith('62') ? d.slice(2) : d;
+      const grouped = local.replace(/^(\d{3})(\d{3,4})(\d{3,4}).*$/, '$1-$2-$3');
+      return '+62 ' + grouped;
+    }
+
+    function applyStoreSettings() {
+      let s = { ...DEFAULT_STORE_SETTINGS };
+      try {
+        const raw = localStorage.getItem('rexar_store_settings');
+        if (raw) s = { ...s, ...JSON.parse(raw) };
+      } catch (e) { }
+
+      const wa = (s.whatsapp || '').replace(/\D/g, '');
+      if (wa) {
+        document.querySelectorAll('a[href*="wa.me/"]').forEach(a => {
+          a.href = 'https://wa.me/' + wa;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        });
+      }
+      const waText = document.getElementById('store-wa-text');
+      if (waText) waText.innerText = formatWaNumber(wa);
+
+      const ig = document.getElementById('store-ig');
+      if (ig && s.instagram) ig.href = s.instagram;
+      const tt = document.getElementById('store-tiktok');
+      if (tt && s.tiktok) tt.href = s.tiktok;
+      const addr = document.getElementById('store-address');
+      if (addr && s.address) addr.innerText = s.address;
+      const hours = document.getElementById('store-hours');
+      if (hours && s.hours) hours.innerText = s.hours;
+      const ann = document.getElementById('store-announcement');
+      if (ann && s.announcement) ann.innerText = s.announcement;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadUserSession();
+      applyStoreSettings();
       renderGameCatalog();
       renderTopupGrid();
       renderPaymentMethods();
@@ -2220,6 +2275,9 @@
       renderJokiPayments();
       updateJokiBox();
       renderAccounts();
+
+      const hashView = window.location.hash.replace('#', '');
+      if (['topup', 'joki', 'jbakun', 'invoice'].includes(hashView)) navigateTo(hashView);
 
       const params = new URLSearchParams(window.location.search);
       if (params.get('view') === 'admin') goToAdmin();
