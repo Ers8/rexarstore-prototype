@@ -63,9 +63,17 @@
       </div>
 
       <!-- Redirect Notice if coming from Admin -->
-      <div id="admin-redirect-notice" class="hidden p-3 rounded-lg bg-surface-inner border border-accent-500/40 text-xs text-accent-400 flex items-center gap-2">
-        <i class="fa-solid fa-shield-halved"></i>
-        <span>Masuk dengan akun <strong>Admin</strong> atau <strong>Owner</strong> untuk mengakses Dashboard.</span>
+      <div id="admin-redirect-notice" class="hidden p-3 rounded-lg bg-surface-inner border border-accent-500/40 text-xs text-accent-400 space-y-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Masuk dengan akun <strong>Admin</strong> atau <strong>Owner</strong> untuk mengakses Dashboard.</span>
+        </div>
+        <div class="text-[11px] text-zinc-400 leading-relaxed">
+          Akun demo:
+          <button type="button" onclick="fillDemo('owner', 'owner123')" class="font-bold text-accent-400 hover:text-white underline">owner / owner123</button>
+          atau
+          <button type="button" onclick="fillDemo('admin', 'admin123')" class="font-bold text-accent-400 hover:text-white underline">admin / admin123</button>
+        </div>
       </div>
 
       <!-- Error Alert -->
@@ -191,6 +199,12 @@
       document.getElementById('admin-redirect-notice').classList.remove('hidden');
     }
 
+    function fillDemo(username, password) {
+      document.getElementById('inp-username').value = username;
+      document.getElementById('inp-password').value = password;
+      document.getElementById('error-box').classList.add('hidden');
+    }
+
     function togglePass() {
       const inp = document.getElementById('inp-password');
       const icon = document.getElementById('eye-icon');
@@ -224,10 +238,14 @@
         return;
       }
 
-      localStorage.setItem('rexar_current_user', JSON.stringify(found));
       if (found.role === 'ADMIN' || found.role === 'OWNER') {
+        localStorage.setItem('rexar_current_user', JSON.stringify(found));
         window.location.href = 'admin.html';
+      } else if (redirectParam === 'admin') {
+        errMsg.innerText = 'Akun ini bukan admin. Gunakan akun demo owner / owner123 atau admin / admin123.';
+        errBox.classList.remove('hidden');
       } else {
+        localStorage.setItem('rexar_current_user', JSON.stringify(found));
         window.location.href = 'index.html';
       }
     }

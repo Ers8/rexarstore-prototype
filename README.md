@@ -82,6 +82,7 @@ Atau gunakan ekstensi **Live Server** di VS Code.
 | `desta`  | `123456`   | MEMBER |
 
 Login sebagai **owner** atau **admin**, lalu buka `admin.html` untuk masuk ke
-panel admin.
+panel admin. Akun dengan role **MEMBER** (termasuk akun hasil daftar/Google)
+tidak memiliki akses ke panel admin.
 
 
