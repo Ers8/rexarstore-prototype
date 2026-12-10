@@ -81,7 +81,4 @@ Atau gunakan ekstensi **Live Server** di VS Code.
 Login sebagai **owner** atau **admin**, lalu buka `admin.html` untuk masuk ke
 panel admin.
 
-## Lisensi
 
-Proyek ini dibuat untuk keperluan pembelajaran. Silakan digunakan dan
-dikembangkan kembali.
