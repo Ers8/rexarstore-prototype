@@ -1,8 +1,8 @@
 # REXAR STORE
 
 Prototipe website top up game, jasa joki, dan marketplace akun game. Dibuat sebagai
-tugas/proyek pembelajaran RPL dengan tampilan modern bertema gelap (dark mode) dan
-aksen warna emas.
+tugas/proyek pembelajaran RPL dengan metode **Scrum**, tampilan modern bertema
+gelap (dark mode), dan aksen warna emas.
 
 > **Catatan:** Ini adalah prototipe front-end. Seluruh data (katalog, pesanan,
 > pengguna) disimpan di `localStorage` browser, belum terhubung ke backend atau
@@ -34,6 +34,73 @@ aksen warna emas.
 - **Manajemen Pengguna** — tambah dan kelola akun pengguna.
 - **Pengaturan Toko** — atur informasi dan konfigurasi toko.
 
+## Metodologi Pengembangan — Scrum
+
+Proyek ini dikelola menggunakan kerangka kerja **Scrum** dengan siklus sprint
+1–2 minggu.
+
+### Peran Scrum
+
+| Peran | Tanggung Jawab |
+|-------|----------------|
+| **Product Owner** | Menentukan prioritas Product Backlog dan kebutuhan pengguna |
+| **Scrum Master** | Menjaga proses Scrum berjalan dan menghapus hambatan tim |
+| **Development Team** | Mengerjakan fitur, perbaikan bug, dan pengujian |
+
+### Artefak Scrum
+
+- **Product Backlog** — daftar seluruh kebutuhan produk (top up, joki,
+  marketplace, autentikasi, panel admin, dan lain-lain).
+- **Sprint Backlog** — item backlog yang dipilih untuk dikerjakan pada sprint
+  berjalan.
+- **Increment** — hasil sprint yang sudah teruji dan siap digunakan.
+
+### Board Scrum
+
+Board dikelola di **GitHub Projects** dengan alur kolom:
+
+`Backlog` → `To Do` → `In Progress` → `Review / Testing` → `Done`
+
+Cara membuatnya:
+
+1. Buka tab **Projects** pada repo GitHub → **New project** → pilih layout
+   **Board**.
+2. Buat kolom sesuai alur di atas.
+3. Tambahkan kartu dari Product Backlog ke kolom `To Do` saat sprint dimulai.
+4. Pindahkan kartu seiring progres: `In Progress` → `Review / Testing` →
+   `Done`.
+
+Model board (kolom, kartu Sprint 1–4, field, dan template kartu) tersedia di
+[`docs/scrum-board.md`](docs/scrum-board.md) — file ini yang dipindahkan 1-1
+ke GitHub Projects. URL board GitHub Projects: _belum tersedia — tambahkan di
+sini setelah board dibuat dari model tersebut._
+
+### Rencana Sprint
+
+| Sprint | Fokus | Status |
+|--------|-------|--------|
+| Sprint 1 | Riset kebutuhan, wireframe, dan setup struktur HTML + Tailwind | Selesai |
+| Sprint 2 | Katalog top up, jasa joki, marketplace akun, dan invoice | Selesai |
+| Sprint 3 | Autentikasi, panel admin, dan pengaturan toko | Selesai |
+| Sprint 4 | Perbaikan link, pengujian, deploy Vercel, dan dokumentasi | Selesai |
+
+### Upacara Scrum
+
+- **Sprint Planning** — memilih item backlog untuk sprint berikutnya.
+- **Daily Scrum** — sinkronisasi progres dan hambatan tim.
+- **Sprint Review** — demonstrasi increment kepada Product Owner.
+- **Sprint Retrospective** — evaluasi proses untuk sprint selanjutnya.
+
+### Definition of Done
+
+Sebuah item dianggap selesai jika:
+
+- Fitur berjalan di browser tanpa error JavaScript.
+- Link dan navigasi berfungsi dengan benar.
+- Sudah diuji di tampilan desktop dan mobile.
+- Kode sudah di-commit dan di-push ke GitHub.
+- Perubahan sudah ter-deploy di Vercel.
+
 ## Teknologi
 
 - HTML5 (multi-page, tanpa build tool)
@@ -53,6 +120,8 @@ rexar-store-web/
 ├── admin.html        # Panel admin
 ├── store.js          # Data katalog default & helper localStorage
 ├── favicon.svg       # Ikon situs
+├── docs/
+│   └── scrum-board.md # Model Board Scrum (kolom, kartu, template)
 └── assets/
     └── img/          # Banner & gambar game
 ```
