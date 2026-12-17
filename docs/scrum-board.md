@@ -29,7 +29,7 @@ Alur kerja dari kiri ke kanan. Kartu tidak boleh melompati kolom
 | `Status` | Kolom board di atas | `Backlog`, `To Do`, `In Progress`, `Review / Testing`, `Done` |
 | `Sprint` | Sprint tempat kartu dikerjakan | `Sprint 1`, `Sprint 2`, `Sprint 3`, `Sprint 4`, `Backlog` |
 | `Priority` | Urutan Product Backlog | `High`, `Medium`, `Low` |
-| `Estimasi` | Us built (ukuran effort, bukan jam) | 1, 2, 3, 5, 8 |
+| `Estimasi` | Story point (ukuran effort, bukan jam) | 1, 2, 3, 5, 8, 13 |
 | `Assignee` | Penanggung jawab kartu | Username GitHub anggota tim |
 
 Label issue pendukung (buat sekali di tab **Issues → Labels**):
@@ -45,7 +45,7 @@ Item masa depan tetap di `Backlog` sampai dipilih pada Sprint Planning.
 |---------|-------|-------------|------------------|------|
 | PB-13 Backend & database sungguhan (menggantikan `localStorage`) | — | — | — | SB1-01 Riset kebutuhan & wireframe |
 | PB-14 Payment gateway sungguhan (QRIS/e-wallet API) | — | — | — | SB1-02 Setup HTML + Tailwind tema gelap/emas |
-| PB-15 Riwayat transaksi per akun pengguna | — | — | — | SB2-01 Katalog top up 7 game |
+| PB-15 Riwayat transaksi per akun pengguna | — | — | — | SB2-01 Katalog top up 8 game |
 | PB-16 Notifikasi status pesanan via WhatsApp/email | — | — | — | SB2-02 Form top up 4 langkah + Cek ID |
 | | | | | SB2-03 Jasa joki rank MLBB |
 | | | | | SB2-04 Marketplace akun + filter + titip jual |
@@ -134,26 +134,6 @@ Acceptance criteria:
 - [ ] <perilaku yang harus terpenuhi>
 - [ ] Tidak ada error JavaScript di console
 - [ ] Sudah diuji desktop & mobile
-```
-
-Contoh terisi:
-
-```markdown
-Judul: [SB2-01] Katalog top up 7 game
-
-Sebagai pembeli, saya ingin melihat daftar game,
-agar dapat memilih game sebelum mengisi User ID.
-
-Sprint       : Sprint 2
-Prioritas    : High
-Estimasi     : 8
-Assignee     : <username GitHub>
-
-Acceptance criteria:
-- [x] Kartu game tampil dari DEFAULT_GAMES_CATALOG di store.js
-- [x] Filter kategori & pencarian berfungsi
-- [x] Tidak ada error JavaScript di console
-- [x] Sudah diuji desktop & mobile
 ```
 
 ## 7. Cara Membuat Board Ini di GitHub Projects
